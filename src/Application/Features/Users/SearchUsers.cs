@@ -33,10 +33,10 @@ public sealed class SearchUsersHandler(IApplicationDbContext db, ICurrentUserSer
     {
         var currentUserId = currentUser.Id;
         var offset = string.IsNullOrEmpty(request.Cursor) ? 0 : int.Parse(request.Cursor);
-        var pattern = $"%{EscapeLikePattern(request.DisplayName)}%";
+        var name = request.DisplayName.ToLower();
 
         var items = await db.UserViews
-            .Where(u => EF.Functions.ILike(u.DisplayName, pattern, "\\"))
+            .Where(u => u.DisplayName.ToLower().Contains(name))
             .OrderByDescending(u => db.UserFollows.Count(f => f.FolloweeId == u.Id))
             .ThenBy(u => u.Id)
             .Skip(offset)
@@ -50,8 +50,4 @@ public sealed class SearchUsersHandler(IApplicationDbContext db, ICurrentUserSer
         var nextCursor = items.Count < request.PageSize ? null : (offset + request.PageSize).ToString();
         return new CursorPage<SearchedUserDto>(items, nextCursor);
     }
-
-    /// <summary>Makes <c>\</c>, <c>%</c> and <c>_</c> in user input match literally in an ILIKE pattern.</summary>
-    public static string EscapeLikePattern(string value) =>
-        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }
