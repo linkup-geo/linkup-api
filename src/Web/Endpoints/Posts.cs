@@ -8,11 +8,8 @@ using Application.Posts.Commands.CreatePost;
 using Application.Posts.Commands.DeletePost;
 using Application.Posts.Commands.EditPost;
 using Application.Posts.Commands.TogglePostReaction;
-using Application.Posts.Queries.GetHeatmapPoints;
 using Application.Posts.Queries.GetPost;
-using Application.Posts.Queries.GetPostClusters;
 using Application.Posts.Queries.GetPosts;
-using Application.Posts.Queries.GetUserPostRoutePoints;
 using Domain.Constants;
 using Domain.Enums;
 using Mediator;
@@ -29,12 +26,9 @@ public class Posts : EndpointGroupBase
     {
         app.MapGroup(this)
            .MapGet(GetPosts, "")
-           .MapGet(GetHeatmapPoints, "heatmap-points")
-           .MapGet(GetPostClusters, "clusters")
            .MapDelete(DeletePost, "{postId}")
            .MapDelete(DeletePostComment, "{postId}/comments/{commentId}")
            .MapGet(GetPost, "{postId}")
-           .MapGet(GetUserPostLocations, "post-locations")
            .MapGet(GetPostComments, "{postId}/comments");
 
         app.MapGroup(this)
@@ -131,37 +125,9 @@ public class Posts : EndpointGroupBase
         return result.IsSuccess ? Results.Ok() : Results.BadRequest(result.Error);
     }
 
-    public async Task<IResult> GetHeatmapPoints(
-        ISender sender, [FromQuery] double minLat, [FromQuery] double minLon,
-        [FromQuery] double maxLat, [FromQuery] double maxLon, [FromQuery] int zoom = 6)
-    {
-        var result = await sender.Send(new GetHeatmapPointsQuery
-        {
-            MinLat = minLat,
-            MaxLat = maxLat,
-            MinLon = minLon,
-            MaxLon = maxLon,
-            Zoom = zoom
-        });
-
-        return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
-    }
-
-    public async Task<IResult> GetPostClusters(ISender sender)
-    {
-        var result = await sender.Send(new GetPostClustersQuery());
-        return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
-    }
-
     public async Task<IResult> GetPostComments([FromRoute] string postId, ISender sender)
     {
         var result = await sender.Send(new GetPostCommentsQuery { PostId = postId });
-        return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
-    }
-
-    public async Task<IResult> GetUserPostLocations([FromQuery] string userId, ISender sender)
-    {
-        var result = await sender.Send(new GetUserPostLocationsQuery { UserId = userId });
         return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
     }
 
