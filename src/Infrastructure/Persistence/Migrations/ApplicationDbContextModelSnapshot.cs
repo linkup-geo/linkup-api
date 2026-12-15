@@ -18,40 +18,11 @@ namespace Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-            modelBuilder.Entity("Application.Common.DTOs.Cluster", b =>
-                {
-                    b.Property<int>("ClusterId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Count")
-                        .HasColumnType("integer");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.ToTable("Clusters");
-                });
-
-            modelBuilder.Entity("Application.Common.DTOs.HeatmapPoint", b =>
-                {
-                    b.Property<Point>("Geom")
-                        .IsRequired()
-                        .HasColumnType("geometry");
-
-                    b.Property<int>("PointCount")
-                        .HasColumnType("integer");
-
-                    b.ToTable("HeatmapPoints");
-                });
 
             modelBuilder.Entity("Domain.Entities.Post", b =>
                 {
