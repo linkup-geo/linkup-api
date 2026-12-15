@@ -54,15 +54,12 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<ITokenService, TokenService>();
-        services.AddScoped<IRecommendationsService, RecommendationsService>();
         services.AddScoped<IVerificationLinkService, VerificationLinkService>();
 
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IPostReactionRepository, PostReactionRepository>();
         services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<ICommentReactionRepository, CommentReactionRepository>();
-        services.AddScoped<IUserFollowRepository, UserFollowRepository>();
-        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 

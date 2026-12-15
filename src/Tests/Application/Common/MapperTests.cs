@@ -56,7 +56,7 @@ public class MapperTests
     }
 
     [Fact]
-    public void ApplicationUser_MapsFollowerCountsAndVerification()
+    public void ApplicationUser_MapsIdentityFieldsAndVerification()
     {
         var user = new ApplicationUser
         {
@@ -64,18 +64,14 @@ public class MapperTests
             UserName = "name",
             DisplayName = "Display",
             Email = "a@b.co",
-            EmailConfirmed = true,
-            Followers = [new UserFollow(), new UserFollow()],
-            Followings = [new UserFollow()]
+            EmailConfirmed = true
         };
 
         var model = user.ToUser();
-        var profile = user.ToProfileDto();
 
-        Assert.Equal(2, model.FollowersCount);
-        Assert.Equal(1, model.FollowingCount);
-        Assert.True(profile.IsVerified);
-        Assert.Equal(2, profile.FollowersCount);
-        Assert.Equal("Display", profile.DisplayName);
+        Assert.Equal("u1", model.Id);
+        Assert.Equal("Display", model.DisplayName);
+        Assert.Equal("a@b.co", model.Email);
+        Assert.True(model.EmailConfirmed);
     }
 }

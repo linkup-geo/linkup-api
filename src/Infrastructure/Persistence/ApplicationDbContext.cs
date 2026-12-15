@@ -1,4 +1,5 @@
 using Application.Common.Interfaces;
+using Application.Common.Models;
 using Domain.Entities;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -17,6 +18,15 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<UserFollow> UserFollows { get; set; } = null!;
     public DbSet<VerificationToken> VerificationTokens { get; set; } = null!;
     public DbSet<PostComment> PostComments { get; set; } = null!;
+
+    public IQueryable<UserView> UserViews =>
+        Users.Select(u => new UserView
+        {
+            Id = u.Id,
+            DisplayName = u.DisplayName,
+            Email = u.Email!,
+            EmailConfirmed = u.EmailConfirmed
+        });
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

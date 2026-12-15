@@ -10,4 +10,10 @@ public interface IGeoQueries
 
     /// <summary>K-means clusters of all posts, without place names.</summary>
     Task<List<ClusterCenter>> GetClusterCentersAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Other users' authors, not yet followed by <paramref name="userId"/>, whose posts are within
+    /// <paramref name="radiusMeters"/> of any post of <paramref name="userId"/>, most posts first.
+    /// </summary>
+    Task<List<NearbyAuthor>> GetNearbyAuthorsAsync(string userId, double radiusMeters, int limit, CancellationToken ct);
 }

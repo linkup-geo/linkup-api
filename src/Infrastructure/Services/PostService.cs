@@ -11,6 +11,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using NetTopologySuite;
 using NetTopologySuite.Geometries;
@@ -18,7 +19,7 @@ using NetTopologySuite.Geometries;
 namespace Infrastructure.Services;
 
 public class PostService(UserManager<ApplicationUser> userManager, ICurrentUserService currentUser,
-    ICloudinaryService cloudinaryService, IPostRepository postRepo, IUserFollowRepository userFollowRepo,
+    ICloudinaryService cloudinaryService, IPostRepository postRepo, IApplicationDbContext db,
     IOptions<PostOptions> options)
     : IPostService
 {
@@ -76,7 +77,10 @@ public class PostService(UserManager<ApplicationUser> userManager, ICurrentUserS
         if (currentUser?.Id is null)
             return Result<PagedResult<PostResponseDto>>.Success(new PagedResult<PostResponseDto> { Items = [] });
 
-        var followeeIds = await userFollowRepo.GetFolloweeIdsAsync(currentUser.Id, ct);
+        var followeeIds = await db.UserFollows
+            .Where(f => f.FollowerId == currentUser.Id)
+            .Select(f => f.FolloweeId)
+            .ToListAsync(ct);
 
         var posts = await postRepo.GetFollowingPostsAsync(followeeIds, query.Cursor, query.PageSize,
             query.Params.Latitude, query.Params.Longitude, query.Params.RadiusKm, ct);
