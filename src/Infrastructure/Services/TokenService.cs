@@ -78,40 +78,6 @@ public class TokenService(
         return Result<string>.Success(refreshToken);
     }
 
-    public string GenerateVerificationToken(User user)
-    {
-        var claims = new[] { new Claim(JwtRegisteredClaimNames.Sub, user.Id), new Claim("token-type", "verification") };
-
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.VerificationToken.Key));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var token = new JwtSecurityToken(
-            issuer: _jwtOptions.Issuer,
-            audience: _jwtOptions.Audience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_jwtOptions.VerificationToken.ExpireMinutes),
-            signingCredentials: creds);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
-
-    public async Task<Result<string>> IssueVerificationToken(User user, VerificationTokenType type)
-    {
-        var verificationToken = GenerateVerificationToken(user);
-
-        var entity = new VerificationToken
-        {
-            Token = verificationToken,
-            ExpiresAt = DateTime.UtcNow.AddMinutes(_jwtOptions.VerificationToken.ExpireMinutes),
-            Type = type,
-            UserId = user.Id
-        };
-
-        await verificationTokenRepo.AddAsync(entity);
-
-        return Result<string>.Success(verificationToken);
-    }
-
     public async Task<int> GetCooldownRemainingSecondsAsync(string userId, VerificationTokenType type)
     {
         var lastToken = await verificationTokenRepo.GetLastTokenAsync(userId, type);
@@ -156,4 +122,4 @@ public class TokenService(
         await verificationTokenRepo.AddAsync(entity);
         return Result.Success();
     }
-}
+}
