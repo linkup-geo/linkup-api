@@ -151,7 +151,7 @@ public class ResendEmailVerificationCommandHandlerTests
         var result = await _handler.Handle(new ResendEmailVerificationCommand(), default);
 
         Assert.True(result.IsSuccess);
-        _emailService.Verify(e => e.SendEmailAsync("test@test.com", "Email confirmation",
-            It.IsAny<string>()), Times.Once);
+        _emailService.Verify(e => e.SendEmailAsync("test@test.com", "Confirm your email address",
+            It.IsAny<string>(), true), Times.Once);
     }
 }

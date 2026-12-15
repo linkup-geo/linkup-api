@@ -3,7 +3,6 @@ using Application.Common.Behaviors;
 using Application.Common.Interfaces;
 using Application.Common.Options;
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using Infrastructure.Identity;
 using Infrastructure.Identity.Mappings;
 using Infrastructure.Persistence;
@@ -128,7 +127,6 @@ builder.Services.AddAutoMapper(
     typeof(Application.AssemblyMarker).Assembly,
     typeof(UserProfile).Assembly
 );
-builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssembly(typeof(Application.AssemblyMarker).Assembly);
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 builder.Services.AddProblemDetails();
