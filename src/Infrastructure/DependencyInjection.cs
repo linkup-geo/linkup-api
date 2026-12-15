@@ -25,6 +25,7 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddMemoryCache();
+        services.AddSingleton(TimeProvider.System);
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(
@@ -50,7 +51,6 @@ public static class DependencyInjection
         services.AddHostedService<ClusterRefreshService>();
 
         services.AddScoped<IPostService, PostService>();
-        services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<ITokenService, TokenService>();
@@ -58,8 +58,6 @@ public static class DependencyInjection
 
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IPostReactionRepository, PostReactionRepository>();
-        services.AddScoped<ICommentRepository, CommentRepository>();
-        services.AddScoped<ICommentReactionRepository, CommentReactionRepository>();
         services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 

@@ -92,7 +92,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AuthorId");
 
-                    b.HasIndex("PostId");
+                    b.HasIndex("PostId", "CreatedAt");
 
                     b.ToTable("PostComments");
                 });
