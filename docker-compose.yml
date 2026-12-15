@@ -28,7 +28,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-linkup};Username=${POSTGRES_USER:-linkup};Password=${POSTGRES_PASSWORD}
-      Client__Url: ${CLIENT_URL:-http://localhost:5173}
+      Client__Url: ${CLIENT_URL:-http://localhost:3000}
       Jwt__Issuer: ${JWT_ISSUER:-linkup-api}
       Jwt__Audience: ${JWT_AUDIENCE:-linkup-client}
       Jwt__AccessToken__Key: ${JWT_ACCESS_KEY:?set JWT_ACCESS_KEY (>= 32 chars)}
@@ -51,7 +51,7 @@ services:
       SmtpSettings__Username: ${SMTP_USERNAME:-}
       SmtpSettings__Password: ${SMTP_PASSWORD:-}
       SmtpSettings__UseSsl: ${SMTP_USE_SSL:-false}
-      PostOptions__TopPostsRangeDays: ${TOP_POSTS_RANGE_DAYS:-7}
+      PostOptions__TopPostsRangeDays: ${TOP_POSTS_RANGE_DAYS:-40}
 
 volumes:
   db-data:
