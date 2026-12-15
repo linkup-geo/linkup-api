@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.PostComments.Commands.DeletePostComment;
 
@@ -11,7 +11,7 @@ public class DeletePostCommentCommand : IRequest<Result>
 
 public class DeletePostCommentCommandHandler(ICommentService commentService) : IRequestHandler<DeletePostCommentCommand, Result>
 {
-    public async Task<Result> Handle(DeletePostCommentCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Result> Handle(DeletePostCommentCommand request, CancellationToken cancellationToken)
     {
         return await commentService.DeletePostCommentAsync(request.CommentId);
     }

@@ -1,31 +1,34 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Options;
+
 namespace Application.Common.Options;
 
 public class JwtOptions
 {
     public const string SectionName = "Jwt";
 
-    public AccessTokenOptions AccessToken { get; set; } = null!;
-    public RefreshTokenOptions RefreshToken { get; set; } = null!;
-    public VerificationTokenOptions VerificationToken { get; set; } = null!;
-    public string Issuer { get; set; } = null!;
-    public string Audience { get; set; } = null!;
+    [Required, ValidateObjectMembers] public AccessTokenOptions AccessToken { get; set; } = null!;
+    [Required, ValidateObjectMembers] public RefreshTokenOptions RefreshToken { get; set; } = null!;
+    [Required, ValidateObjectMembers] public VerificationTokenOptions VerificationToken { get; set; } = null!;
+    [Required] public string Issuer { get; set; } = null!;
+    [Required] public string Audience { get; set; } = null!;
 
     public class AccessTokenOptions
     {
-        public string Key { get; set; } = null!;
-        public int ExpireMinutes { get; set; }
+        [Required, MinLength(32)] public string Key { get; set; } = null!;
+        [Range(1, int.MaxValue)] public int ExpireMinutes { get; set; }
     }
 
     public class RefreshTokenOptions
     {
-        public string Key { get; set; } = null!;
-        public int ExpireDays { get; set; }
+        [Required] public string Key { get; set; } = null!;
+        [Range(1, int.MaxValue)] public int ExpireDays { get; set; }
     }
 
     public class VerificationTokenOptions
     {
-        public string Key { get; set; } = null!;
-        public int ExpireMinutes { get; set; }
-        public int CooldownSeconds { get; set; }
+        [Required] public string Key { get; set; } = null!;
+        [Range(1, int.MaxValue)] public int ExpireMinutes { get; set; }
+        [Range(0, int.MaxValue)] public int CooldownSeconds { get; set; }
     }
 }

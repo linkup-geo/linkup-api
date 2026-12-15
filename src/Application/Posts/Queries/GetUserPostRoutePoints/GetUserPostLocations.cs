@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Queries.GetUserPostRoutePoints;
 
@@ -13,7 +13,7 @@ public class GetUserPostLocationsQuery : IRequest<Result<List<TimestampedPostLoc
 public class GetUserPostLocationsQueryHandler(IGeoRepository geoRepository)
     : IRequestHandler<GetUserPostLocationsQuery, Result<List<TimestampedPostLocationDto>>>
 {
-    public async Task<Result<List<TimestampedPostLocationDto>>> Handle(GetUserPostLocationsQuery request, CancellationToken ct)
+    public async ValueTask<Result<List<TimestampedPostLocationDto>>> Handle(GetUserPostLocationsQuery request, CancellationToken ct)
     {
         var points = await geoRepository.GetUserPostLocationsAsync(request.UserId, ct);
         return Result<List<TimestampedPostLocationDto>>.Success(points);

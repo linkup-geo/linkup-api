@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.Login;
 
@@ -15,7 +15,7 @@ public class LoginCommand : IRequest<Result<TokenPair>>
 public class LoginCommandHandler(IAccountService accountService, ITokenService tokenService)
     : IRequestHandler<LoginCommand, Result<TokenPair>>
 {
-    public async Task<Result<TokenPair>> Handle(LoginCommand request, CancellationToken ct)
+    public async ValueTask<Result<TokenPair>> Handle(LoginCommand request, CancellationToken ct)
     {
         var loginResult = await accountService.LoginAsync(request.Email, request.Password);
         if (!loginResult.IsSuccess || loginResult.Value == null)

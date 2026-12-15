@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Commands.EditPost;
 
@@ -19,7 +19,7 @@ public class EditPostCommand : IRequest<Result>
 public class EditPostCommandHandler(IPostService postService)
     : IRequestHandler<EditPostCommand, Result>
 {
-    public async Task<Result> Handle(EditPostCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(EditPostCommand request, CancellationToken ct)
     {
         var editPostDto = new EditPostDto
         {

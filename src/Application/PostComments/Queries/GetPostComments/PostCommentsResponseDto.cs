@@ -1,5 +1,4 @@
 using Application.Common.DTOs;
-using AutoMapper;
 using Domain.Entities;
 
 namespace Application.PostComments.Queries.GetPostComments;
@@ -15,19 +14,4 @@ public class PostCommentResponseDto
     public string? RepliedTo { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
-}
-
-public class Mapping : Profile
-{
-    public Mapping()
-    {
-        CreateMap<PostComment, PostCommentResponseDto>()
-            .ForMember(dest => dest.ReactionCount,
-                opt => opt.MapFrom(src => src.PostCommentReactions.Count))
-                        .ForMember(dest => dest.Author,
-                opt => opt.MapFrom(src => new AuthorDto
-                {
-                    Id = src.AuthorId,
-                }));
-    }
 }

@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Users.Queries.GetUsersByDisplayName;
 
@@ -16,7 +16,7 @@ public class GetUsersByDisplayNameQuery : IRequest<Result<PagedResult<SearchedUs
 public class GetUsersByDisplayNameQueryHandler(IUserService userService)
     : IRequestHandler<GetUsersByDisplayNameQuery, Result<PagedResult<SearchedUserDto>>>
 {
-    public async Task<Result<PagedResult<SearchedUserDto>>> Handle(GetUsersByDisplayNameQuery request, CancellationToken ct)
+    public async ValueTask<Result<PagedResult<SearchedUserDto>>> Handle(GetUsersByDisplayNameQuery request, CancellationToken ct)
     {
         return await userService.GetUsersByDisplayNameAsync(request);
     }

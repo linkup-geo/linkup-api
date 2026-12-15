@@ -8,12 +8,12 @@
     <!-- Domain -->
     <PackageVersion Include="NetTopologySuite" Version="2.6.0" />
 
-    <!-- Application (MediatR / AutoMapper are replaced in step 3) -->
-    <PackageVersion Include="AutoMapper" Version="12.0.1" />
-    <PackageVersion Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <!-- Application -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
-    <PackageVersion Include="MediatR" Version="12.2.0" />
+    <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
+    <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
+    <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
 
     <!-- Infrastructure -->
     <PackageVersion Include="CloudinaryDotNet" Version="1.27.7" />

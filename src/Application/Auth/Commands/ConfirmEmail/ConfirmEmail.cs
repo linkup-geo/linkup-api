@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.ConfirmEmail;
 
@@ -11,7 +11,7 @@ public class ConfirmEmailCommand : IRequest<Result>
 
 public class ConfirmEmailCommandHandler(IAccountService accountService) : IRequestHandler<ConfirmEmailCommand, Result>
 {
-    public async Task<Result> Handle(ConfirmEmailCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(ConfirmEmailCommand request, CancellationToken ct)
     {
         return await accountService.ConfirmEmailAsync(request.VerificationToken);
     }

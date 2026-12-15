@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Users.Commands.ToggleFollow;
 
@@ -18,7 +18,7 @@ public class ToggleFollowRequest
 public class ToggleFollowCommandHandler(ICurrentUserService currentUserService, IUserService userService)
     : IRequestHandler<ToggleFollowCommand, Result>
 {
-    public async Task<Result> Handle(ToggleFollowCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(ToggleFollowCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id!;
         return await userService.ToggleFollowAsync(userId, request.FolloweeId, request.IsFollowed);

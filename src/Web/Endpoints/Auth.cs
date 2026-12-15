@@ -11,7 +11,7 @@ using Application.Auth.Queries.GetCurrentUserInfo;
 using Application.Auth.Queries.GetEmailVerificationCooldown;
 using Application.Common.Interfaces;
 using Infrastructure.Identity;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.Google;

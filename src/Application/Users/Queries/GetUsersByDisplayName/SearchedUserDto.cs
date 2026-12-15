@@ -1,5 +1,3 @@
-using AutoMapper;
-
 namespace Application.Users.Queries.GetUsersByDisplayName;
 
 public class SearchedUserDto
