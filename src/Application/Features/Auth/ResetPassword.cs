@@ -48,6 +48,8 @@ public class ResetPasswordCommandHandler(IIdentityService identity, IApplication
             return result.Error!;
 
         token.IsUsed = true;
+        // Whoever knew the old password may still be signed in.
+        await RefreshTokens.RevokeAllAsync(db, token.UserId, time.GetUtcNow().UtcDateTime, ct);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }
