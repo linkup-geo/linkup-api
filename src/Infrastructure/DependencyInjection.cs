@@ -40,8 +40,8 @@ public static class DependencyInjection
         services.AddScoped<ICookieService, CookieService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IEmailService, EmailService>();
-        services.AddScoped<ICloudinaryService, CloudinaryService>();
-        services.AddScoped<IImageValidationService, ImageValidationService>();
+        services.AddScoped<IImageStorage, CloudinaryImageStorage>();
+        services.AddScoped<IImageValidator, ImageValidator>();
         services.AddHttpClient<IGeocoder, LocationIqGeocoder>(client =>
         {
             client.BaseAddress = new Uri("https://us1.locationiq.com/v1/");
@@ -50,14 +50,11 @@ public static class DependencyInjection
         services.AddScoped<IGeoQueries, GeoQueries>();
         services.AddHostedService<ClusterRefreshService>();
 
-        services.AddScoped<IPostService, PostService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IVerificationLinkService, VerificationLinkService>();
 
-        services.AddScoped<IPostRepository, PostRepository>();
-        services.AddScoped<IPostReactionRepository, PostReactionRepository>();
         services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 

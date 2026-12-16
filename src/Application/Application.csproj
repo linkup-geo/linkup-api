@@ -7,6 +7,5 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Mediator.Abstractions" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
-    <PackageReference Include="Riok.Mapperly" PrivateAssets="all" />
   </ItemGroup>
 </Project>
