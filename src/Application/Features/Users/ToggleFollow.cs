@@ -15,7 +15,7 @@ public sealed class ToggleFollowValidator : AbstractValidator<ToggleFollowComman
     public ToggleFollowValidator() => RuleFor(x => x.FolloweeId).NotEmpty();
 }
 
-public sealed class ToggleFollowHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class ToggleFollowHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<ToggleFollowCommand, Result>
 {
     public async ValueTask<Result> Handle(ToggleFollowCommand request, CancellationToken ct)

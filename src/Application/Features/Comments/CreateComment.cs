@@ -22,7 +22,7 @@ public sealed class CreateCommentValidator : AbstractValidator<CreateCommentComm
     }
 }
 
-public sealed class CreateCommentHandler(IApplicationDbContext db, ICurrentUserService currentUser, TimeProvider time)
+public sealed class CreateCommentHandler(IApplicationDbContext db, ICurrentUser currentUser, TimeProvider time)
     : IRequestHandler<CreateCommentCommand, Result<string>>
 {
     public async ValueTask<Result<string>> Handle(CreateCommentCommand request, CancellationToken ct)

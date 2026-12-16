@@ -14,7 +14,7 @@ public sealed record RecommendedUserDto(UserSummaryDto User, int? SameLocationsC
 
 /// <summary>Authors who post near the current user's own posts first, then the most followed users.</summary>
 public sealed class GetRecommendedUsersHandler(
-    IApplicationDbContext db, IGeoQueries geoQueries, ICurrentUserService currentUser)
+    IApplicationDbContext db, IGeoQueries geoQueries, ICurrentUser currentUser)
     : IRequestHandler<GetRecommendedUsersQuery, Result<List<RecommendedUserDto>>>
 {
     private const int MaxCount = 20;

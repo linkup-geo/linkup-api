@@ -95,7 +95,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .HasForeignKey(rt => rt.UserId);
 
             entity
-                .HasIndex(rt => rt.Token)
+                .HasIndex(rt => rt.TokenHash)
                 .IsUnique();
         });
 
@@ -108,6 +108,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity
                 .HasIndex(vt => vt.Token)
                 .IsUnique();
+
+            // The latest token of one kind, for the resend cooldown.
+            entity.HasIndex(vt => new { vt.UserId, vt.Type, vt.CreatedAt });
         });
     }
 }

@@ -13,7 +13,6 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
-    <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
 
     <!-- Infrastructure -->
     <PackageVersion Include="CloudinaryDotNet" Version="1.27.7" />

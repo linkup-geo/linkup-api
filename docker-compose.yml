@@ -33,9 +33,7 @@ services:
       Jwt__Audience: ${JWT_AUDIENCE:-linkup-client}
       Jwt__AccessToken__Key: ${JWT_ACCESS_KEY:?set JWT_ACCESS_KEY (>= 32 chars)}
       Jwt__AccessToken__ExpireMinutes: ${JWT_ACCESS_EXPIRE_MINUTES:-15}
-      Jwt__RefreshToken__Key: ${JWT_REFRESH_KEY:-unused-until-step-8}
       Jwt__RefreshToken__ExpireDays: ${JWT_REFRESH_EXPIRE_DAYS:-7}
-      Jwt__VerificationToken__Key: ${JWT_VERIFICATION_KEY:-unused-until-step-8}
       Jwt__VerificationToken__ExpireMinutes: ${JWT_VERIFICATION_EXPIRE_MINUTES:-60}
       Jwt__VerificationToken__CooldownSeconds: ${JWT_VERIFICATION_COOLDOWN_SECONDS:-60}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}

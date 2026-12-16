@@ -15,7 +15,7 @@ public sealed class ToggleCommentReactionValidator : AbstractValidator<ToggleCom
     public ToggleCommentReactionValidator() => RuleFor(x => x.CommentId).NotEmpty();
 }
 
-public sealed class ToggleCommentReactionHandler(IApplicationDbContext db, ICurrentUserService currentUser, TimeProvider time)
+public sealed class ToggleCommentReactionHandler(IApplicationDbContext db, ICurrentUser currentUser, TimeProvider time)
     : IRequestHandler<ToggleCommentReactionCommand, Result>
 {
     public async ValueTask<Result> Handle(ToggleCommentReactionCommand request, CancellationToken ct)

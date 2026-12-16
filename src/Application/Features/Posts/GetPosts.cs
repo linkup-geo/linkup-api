@@ -39,7 +39,7 @@ public sealed class GetPostsValidator : AbstractValidator<GetPostsQuery>
 /// </summary>
 public sealed class GetPostsHandler(
     IApplicationDbContext db,
-    ICurrentUserService currentUser,
+    ICurrentUser currentUser,
     TimeProvider time,
     IOptions<PostOptions> options)
     : IRequestHandler<GetPostsQuery, Result<CursorPage<PostDto>>>
