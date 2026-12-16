@@ -2,7 +2,6 @@ using Application.Common.Interfaces;
 using Application.Common.Options;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
-using Infrastructure.Persistence.Repositories;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,9 +36,6 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
-        services.AddScoped<ICookieService, CookieService>();
-        services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IImageStorage, CloudinaryImageStorage>();
         services.AddScoped<IImageValidator, ImageValidator>();
         services.AddHttpClient<IGeocoder, LocationIqGeocoder>(client =>
@@ -50,13 +46,13 @@ public static class DependencyInjection
         services.AddScoped<IGeoQueries, GeoQueries>();
         services.AddHostedService<ClusterRefreshService>();
 
-        services.AddScoped<IUserService, UserService>();
-        services.AddScoped<IAccountService, AccountService>();
-        services.AddScoped<ITokenService, TokenService>();
-        services.AddScoped<IVerificationLinkService, VerificationLinkService>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddSingleton<ITokenService, TokenService>();
 
-        services.AddScoped<IVerificationTokenRepository, VerificationTokenRepository>();
-        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddSingleton<EmailQueue>();
+        services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddHostedService<EmailDispatcher>();
 
         return services;
     }

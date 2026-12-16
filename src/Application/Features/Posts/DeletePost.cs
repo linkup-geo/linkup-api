@@ -16,7 +16,7 @@ public sealed class DeletePostValidator : AbstractValidator<DeletePostCommand>
 
 public sealed class DeletePostHandler(
     IApplicationDbContext db,
-    ICurrentUserService currentUser,
+    ICurrentUser currentUser,
     IImageStorage storage,
     ILogger<DeletePostHandler> logger)
     : IRequestHandler<DeletePostCommand, Result>

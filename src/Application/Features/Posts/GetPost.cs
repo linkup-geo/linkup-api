@@ -12,7 +12,7 @@ public sealed class GetPostValidator : AbstractValidator<GetPostQuery>
     public GetPostValidator() => RuleFor(x => x.PostId).NotEmpty();
 }
 
-public sealed class GetPostHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class GetPostHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<GetPostQuery, Result<PostDto>>
 {
     public async ValueTask<Result<PostDto>> Handle(GetPostQuery request, CancellationToken ct)

@@ -27,7 +27,7 @@ public sealed class GetCommentsValidator : AbstractValidator<GetCommentsQuery>
 }
 
 /// <summary>The comments of a post, newest first, with author, like count and "liked by me" in one query.</summary>
-public sealed class GetCommentsHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class GetCommentsHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<GetCommentsQuery, Result<List<CommentDto>>>
 {
     public async ValueTask<Result<List<CommentDto>>> Handle(GetCommentsQuery request, CancellationToken ct)

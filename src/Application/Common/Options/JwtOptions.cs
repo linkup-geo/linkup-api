@@ -21,13 +21,11 @@ public class JwtOptions
 
     public class RefreshTokenOptions
     {
-        [Required] public string Key { get; set; } = null!;
         [Range(1, int.MaxValue)] public int ExpireDays { get; set; }
     }
 
     public class VerificationTokenOptions
     {
-        [Required] public string Key { get; set; } = null!;
         [Range(1, int.MaxValue)] public int ExpireMinutes { get; set; }
         [Range(0, int.MaxValue)] public int CooldownSeconds { get; set; }
     }

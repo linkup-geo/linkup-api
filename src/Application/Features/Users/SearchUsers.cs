@@ -26,7 +26,7 @@ public sealed class SearchUsersValidator : AbstractValidator<SearchUsersQuery>
     }
 }
 
-public sealed class SearchUsersHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class SearchUsersHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<SearchUsersQuery, Result<CursorPage<SearchedUserDto>>>
 {
     public async ValueTask<Result<CursorPage<SearchedUserDto>>> Handle(SearchUsersQuery request, CancellationToken ct)

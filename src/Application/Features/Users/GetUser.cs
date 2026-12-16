@@ -17,7 +17,7 @@ public sealed class GetUserValidator : AbstractValidator<GetUserQuery>
     public GetUserValidator() => RuleFor(x => x.UserId).NotEmpty();
 }
 
-public sealed class GetUserHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class GetUserHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<GetUserQuery, Result<PublicProfileDto>>
 {
     public async ValueTask<Result<PublicProfileDto>> Handle(GetUserQuery request, CancellationToken ct)

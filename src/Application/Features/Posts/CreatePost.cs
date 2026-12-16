@@ -29,7 +29,7 @@ public sealed class CreatePostValidator : AbstractValidator<CreatePostCommand>
 
 public sealed class CreatePostHandler(
     IApplicationDbContext db,
-    ICurrentUserService currentUser,
+    ICurrentUser currentUser,
     IImageStorage storage,
     IImageValidator validator,
     TimeProvider time,

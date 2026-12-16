@@ -60,6 +60,10 @@ public static class DependencyInjection
         services.AddAuthorizationBuilder()
             .AddPolicy("EmailVerified", policy => policy.RequireClaim("EmailConfirmed", "true"));
 
+        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddSingleton<RefreshTokenCookie>();
+        services.AddAuthRateLimiter();
+
         services.AddExceptionHandler<CustomExceptionHandler>();
         services.AddProblemDetails();
         services.AddEndpointsApiExplorer();

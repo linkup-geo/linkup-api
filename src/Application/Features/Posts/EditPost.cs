@@ -36,7 +36,7 @@ public sealed class EditPostValidator : AbstractValidator<EditPostCommand>
 
 public sealed class EditPostHandler(
     IApplicationDbContext db,
-    ICurrentUserService currentUser,
+    ICurrentUser currentUser,
     IImageStorage storage,
     IImageValidator validator,
     TimeProvider time,
