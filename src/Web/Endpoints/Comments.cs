@@ -11,14 +11,13 @@ public class Comments : EndpointGroupBase
     public override void Map(WebApplication app)
     {
         // Comments live under /api/posts, which the frontend already uses.
-        app.MapGroup("/api/posts").WithTags("Comments")
-            .MapGet(GetComments, "{postId}/comments");
+        var posts = app.MapGroup("/api/posts").WithTags("Comments");
+        posts.MapGet("{postId}/comments", GetComments).WithName(nameof(GetComments));
 
-        app.MapGroup("/api/posts").WithTags("Comments")
-            .RequireAuthorization()
-            .MapPost(CreateComment, "{postId}/comments")
-            .MapDelete(DeleteComment, "{postId}/comments/{commentId}")
-            .MapPost(ToggleCommentReaction, "{postId}/comments/{commentId}/toggle-reaction");
+        var authorized = posts.MapGroup("").RequireAuthorization();
+        authorized.MapPost("{postId}/comments", CreateComment).WithName(nameof(CreateComment));
+        authorized.MapDelete("{postId}/comments/{commentId}", DeleteComment).WithName(nameof(DeleteComment));
+        authorized.MapPost("{postId}/comments/{commentId}/toggle-reaction", ToggleCommentReaction).WithName(nameof(ToggleCommentReaction));
     }
 
     public async Task<IResult> GetComments([FromRoute] string postId, ISender sender, CancellationToken ct) =>

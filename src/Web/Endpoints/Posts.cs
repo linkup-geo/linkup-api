@@ -11,16 +11,16 @@ public class Posts : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        app.MapGroup("/api/posts").WithTags("Posts")
-            .MapGet(GetPosts, "")
-            .MapGet(GetPost, "{postId}");
+        var posts = app.MapGroup("/api/posts").WithTags("Posts");
+        posts.MapGet("", GetPosts).WithName(nameof(GetPosts));
+        posts.MapGet("{postId}", GetPost).WithName(nameof(GetPost));
 
-        app.MapGroup("/api/posts").WithTags("Posts")
-            .RequireAuthorization()
-            .MapPost(CreatePost, "")
-            .MapPatch(EditPost, "{postId}")
-            .MapDelete(DeletePost, "{postId}")
-            .MapPost(TogglePostReaction, "{postId}/toggle-reaction");
+        var authorized = posts.MapGroup("").RequireAuthorization();
+        // Form posts authenticate with a bearer token rather than a cookie, so antiforgery doesn't apply.
+        authorized.MapPost("", CreatePost).WithName(nameof(CreatePost)).DisableAntiforgery();
+        authorized.MapPatch("{postId}", EditPost).WithName(nameof(EditPost)).DisableAntiforgery();
+        authorized.MapDelete("{postId}", DeletePost).WithName(nameof(DeletePost));
+        authorized.MapPost("{postId}/toggle-reaction", TogglePostReaction).WithName(nameof(TogglePostReaction));
     }
 
     public async Task<IResult> GetPosts(

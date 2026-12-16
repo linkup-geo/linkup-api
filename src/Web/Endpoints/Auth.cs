@@ -15,34 +15,28 @@ namespace Web.Endpoints;
 
 public class Auth : EndpointGroupBase
 {
+    private const string GoogleCallbackName = "GoogleLoginCallback";
+
     public override void Map(WebApplication app)
     {
-        app.MapGroup(this)
-            .MapGet(LoginWithGoogle, "login/google")
-            .MapPost(ConfirmEmail, "confirm-email")
-            .MapPost(RefreshToken, "refresh-token")
-            .MapPost(Logout, "logout");
+        var auth = app.MapGroup("/api/auth").WithTags("Auth");
+        auth.MapGet("login/google", LoginWithGoogle).WithName(nameof(LoginWithGoogle));
+        auth.MapPost("confirm-email", ConfirmEmail).WithName(nameof(ConfirmEmail));
+        auth.MapPost("refresh-token", RefreshToken).WithName(nameof(RefreshToken));
+        auth.MapPost("logout", Logout).WithName(nameof(Logout));
+        auth.MapGet("callback/google", GoogleCallback).WithName(GoogleCallbackName);
 
-        app.MapGroup(this)
-            .RequireRateLimiting(AuthRateLimit.Policy)
-            .MapPost(Login, "login")
-            .MapPost(Register, "register")
-            .MapPost(ForgotPassword, "forgot-password")
-            .MapPost(ResetPassword, "reset-password");
+        var limited = auth.MapGroup("").RequireRateLimiting(AuthRateLimit.Policy);
+        limited.MapPost("login", Login).WithName(nameof(Login));
+        limited.MapPost("register", Register).WithName(nameof(Register));
+        limited.MapPost("forgot-password", ForgotPassword).WithName(nameof(ForgotPassword));
+        limited.MapPost("reset-password", ResetPassword).WithName(nameof(ResetPassword));
 
-        app.MapGroup(this)
-            .MapGet("callback/google", GoogleCallback)
-            .WithName("GoogleLoginCallback");
-
-        app.MapGroup(this)
-            .RequireAuthorization()
-            .MapGet(GetCooldownRemainingSeconds, "verification-cooldown")
-            .MapGet(GetCurrentUserInfo, "me");
-
-        app.MapGroup(this)
-            .RequireAuthorization()
-            .RequireRateLimiting(AuthRateLimit.Policy)
-            .MapPost(ResendEmailVerification, "resend-verification");
+        var authorized = auth.MapGroup("").RequireAuthorization();
+        authorized.MapGet("verification-cooldown", GetCooldownRemainingSeconds).WithName(nameof(GetCooldownRemainingSeconds));
+        authorized.MapGet("me", GetCurrentUserInfo).WithName(nameof(GetCurrentUserInfo));
+        authorized.MapPost("resend-verification", ResendEmailVerification).WithName(nameof(ResendEmailVerification))
+            .RequireRateLimiting(AuthRateLimit.Policy);
     }
 
     public IResult LoginWithGoogle(
@@ -54,7 +48,7 @@ public class Auth : EndpointGroupBase
     {
         var callbackUrl = linkGenerator.GetUriByName(
             httpContext: context,
-            endpointName: "GoogleLoginCallback",
+            endpointName: GoogleCallbackName,
             values: new { returnUrl = ReturnUrl.Sanitize(returnUrl, client.Value.Url) });
 
         var properties = signInManager.ConfigureExternalAuthenticationProperties("Google", callbackUrl);
@@ -67,6 +61,7 @@ public class Auth : EndpointGroupBase
         [FromQuery] string? returnUrl, HttpContext context, ISender sender,
         RefreshTokenCookie cookie, IOptions<ClientOptions> client, CancellationToken ct)
     {
+        cookie.DeleteLegacy(context);
         var authResult = await context.AuthenticateAsync(GoogleDefaults.AuthenticationScheme);
         if (!authResult.Succeeded) return Results.Unauthorized();
 
@@ -78,16 +73,23 @@ public class Auth : EndpointGroupBase
     }
 
     public async Task<IResult> Login(
-        LoginCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct) =>
-        SignedIn(await sender.Send(command, ct), cookie, context);
+        LoginCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
+    {
+        cookie.DeleteLegacy(context);
+        return SignedIn(await sender.Send(command, ct), cookie, context);
+    }
 
     public async Task<IResult> Register(
-        RegisterCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct) =>
-        SignedIn(await sender.Send(command, ct), cookie, context);
+        RegisterCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
+    {
+        cookie.DeleteLegacy(context);
+        return SignedIn(await sender.Send(command, ct), cookie, context);
+    }
 
     public async Task<IResult> RefreshToken(
         ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
     {
+        cookie.DeleteLegacy(context);
         var token = cookie.Read(context);
         if (string.IsNullOrEmpty(token))
             return Result.Failure(AuthErrors.InvalidRefreshToken).ToHttpResult();
@@ -101,6 +103,7 @@ public class Auth : EndpointGroupBase
     {
         var token = cookie.Read(context);
         cookie.Delete(context);
+        cookie.DeleteLegacy(context);
 
         return string.IsNullOrEmpty(token)
             ? Results.NoContent()

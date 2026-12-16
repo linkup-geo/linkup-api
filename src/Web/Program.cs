@@ -1,8 +1,6 @@
 using Application;
 using Infrastructure;
-using Infrastructure.Persistence;
-using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Web;
 using Web.Infrastructure;
 
@@ -15,34 +13,26 @@ builder.Services
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
-}
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseCors(Web.DependencyInjection.CorsPolicy);
+if (app.Configuration.GetValue("Database:MigrateOnStartup", app.Environment.IsDevelopment()))
+    await app.Services.MigrateDatabaseAsync();
 
 if (!app.Environment.IsDevelopment())
-{
-    app.UseForwardedHeaders(new ForwardedHeadersOptions
-    {
-        ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-    });
-}
+    app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
+app.UseHttpsRedirection();
+app.UseCors(Web.DependencyInjection.CorsPolicy);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseHttpsRedirection();
 
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+app.MapHealthChecks("/health");
 app.MapEndpoints();
 
 app.Run();
