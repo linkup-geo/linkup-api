@@ -1,9 +1,11 @@
+using System.Net;
 using System.Text;
 using Application.Common.Behaviors;
 using Application.Common.Interfaces;
 using Application.Common.Options;
 using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Web.Infrastructure;
@@ -16,6 +18,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddWeb(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddProxyHeaders(configuration);
+
         services.AddMediator(options =>
         {
             options.ServiceLifetime = ServiceLifetime.Scoped;
@@ -71,4 +75,20 @@ public static class DependencyInjection
 
         return services;
     }
+
+    /// <summary>
+    /// Forwarded headers are honoured only from trusted proxies: loopback (the ASP.NET default) plus those listed
+    /// in the optional "ForwardedHeaders" section. Anyone else could spoof their address past the rate limit.
+    /// </summary>
+    private static void AddProxyHeaders(this IServiceCollection services, IConfiguration configuration) =>
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+            foreach (var proxy in configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+                options.KnownProxies.Add(IPAddress.Parse(proxy));
+
+            foreach (var network in configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        });
 }

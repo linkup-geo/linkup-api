@@ -1,7 +1,6 @@
 using Application;
 using Infrastructure;
 using Infrastructure.Persistence;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Web;
 using Web.Infrastructure;
@@ -31,10 +30,7 @@ app.UseCors(Web.DependencyInjection.CorsPolicy);
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseForwardedHeaders(new ForwardedHeadersOptions
-    {
-        ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-    });
+    app.UseForwardedHeaders();
 }
 
 app.UseExceptionHandler();
