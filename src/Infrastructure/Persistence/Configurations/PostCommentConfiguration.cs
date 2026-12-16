@@ -9,11 +9,11 @@ internal sealed class PostCommentConfiguration : IEntityTypeConfiguration<PostCo
 {
     public void Configure(EntityTypeBuilder<PostComment> builder)
     {
-            builder.HasOne<ApplicationUser>()
-                .WithMany()
-                .HasForeignKey(pc => pc.AuthorId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(pc => pc.AuthorId);
 
-            // The comments of a post, newest first.
-            builder.HasIndex(pc => new { pc.PostId, pc.CreatedAt });
+        // The comments of a post, newest first.
+        builder.HasIndex(pc => new { pc.PostId, pc.CreatedAt });
     }
 }

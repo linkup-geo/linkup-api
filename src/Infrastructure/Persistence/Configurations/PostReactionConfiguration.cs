@@ -9,10 +9,10 @@ internal sealed class PostReactionConfiguration : IEntityTypeConfiguration<PostR
 {
     public void Configure(EntityTypeBuilder<PostReaction> builder)
     {
-            builder.HasKey(pr => new { pr.PostId, pr.UserId });
+        builder.HasKey(pr => new { pr.PostId, pr.UserId });
 
-            builder.HasOne<ApplicationUser>()
-                .WithMany()
-                .HasForeignKey(pr => pr.UserId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(pr => pr.UserId);
     }
 }

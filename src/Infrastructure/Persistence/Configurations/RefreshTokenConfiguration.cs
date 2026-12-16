@@ -9,12 +9,12 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
 {
     public void Configure(EntityTypeBuilder<RefreshToken> builder)
     {
-            builder.HasOne<ApplicationUser>()
-                .WithMany()
-                .HasForeignKey(rt => rt.UserId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(rt => rt.UserId);
 
-            builder
-                .HasIndex(rt => rt.TokenHash)
-                .IsUnique();
+        builder
+            .HasIndex(rt => rt.TokenHash)
+            .IsUnique();
     }
 }

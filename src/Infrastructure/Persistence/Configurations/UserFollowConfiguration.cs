@@ -9,14 +9,14 @@ internal sealed class UserFollowConfiguration : IEntityTypeConfiguration<UserFol
 {
     public void Configure(EntityTypeBuilder<UserFollow> builder)
     {
-            builder.HasKey(f => new { f.FollowerId, f.FolloweeId });
+        builder.HasKey(f => new { f.FollowerId, f.FolloweeId });
 
-            builder.HasOne<ApplicationUser>()
-                .WithMany(u => u.Followings)
-                .HasForeignKey(f => f.FollowerId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany(u => u.Followings)
+            .HasForeignKey(f => f.FollowerId);
 
-            builder.HasOne<ApplicationUser>()
-                .WithMany(u => u.Followers)
-                .HasForeignKey(f => f.FolloweeId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany(u => u.Followers)
+            .HasForeignKey(f => f.FolloweeId);
     }
 }

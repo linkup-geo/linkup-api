@@ -9,10 +9,10 @@ internal sealed class PostCommentReactionConfiguration : IEntityTypeConfiguratio
 {
     public void Configure(EntityTypeBuilder<PostCommentReaction> builder)
     {
-            builder.HasKey(r => new { r.PostCommentId, r.UserId });
+        builder.HasKey(r => new { r.PostCommentId, r.UserId });
 
-            builder.HasOne<ApplicationUser>()
-                .WithMany()
-                .HasForeignKey(r => r.UserId);
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(r => r.UserId);
     }
 }
