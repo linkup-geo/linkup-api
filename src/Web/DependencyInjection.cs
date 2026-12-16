@@ -3,6 +3,7 @@ using System.Text;
 using Application.Common.Behaviors;
 using Application.Common.Interfaces;
 using Application.Common.Options;
+using Infrastructure.Persistence;
 using Mediator;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -61,17 +62,18 @@ public static class DependencyInjection
                 options.ClientSecret = configuration["Authentication:Google:ClientSecret"]!;
             });
 
-        services.AddAuthorizationBuilder()
-            .AddPolicy("EmailVerified", policy => policy.RequireClaim("EmailConfirmed", "true"));
+        services.AddAuthorization();
 
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddSingleton<RefreshTokenCookie>();
         services.AddAuthRateLimiter();
 
-        services.AddExceptionHandler<CustomExceptionHandler>();
+        services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
+        // Binding failures throw in every environment, so they all get a ProblemDetails body.
+        services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+        services.AddOpenApi();
+        services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>();
 
         return services;
     }
