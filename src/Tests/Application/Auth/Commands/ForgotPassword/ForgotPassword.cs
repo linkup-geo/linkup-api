@@ -146,7 +146,7 @@ public class ForgotPasswordCommandHandlerTests
         _linkService.Setup(l => l.BuildPasswordResetLink("reset-token"))
             .Returns("http://reset-link");
 
-        _emailService.Setup(e => e.SendEmailAsync(user.Email, "Email reset", "http://reset-link"))
+        _emailService.Setup(e => e.SendEmailAsync(user.Email, "Password reset request", It.IsAny<string>(), true))
             .ReturnsAsync(Result<string>.Failure("Email failed", 400));
 
         var handler = CreateHandler();
@@ -180,7 +180,7 @@ public class ForgotPasswordCommandHandlerTests
         _linkService.Setup(l => l.BuildPasswordResetLink("reset-token"))
             .Returns("http://reset-link");
 
-        _emailService.Setup(e => e.SendEmailAsync(user.Email, "Email reset", "http://reset-link"))
+        _emailService.Setup(e => e.SendEmailAsync(user.Email, "Password reset request", It.IsAny<string>(), true))
             .ReturnsAsync(Result<string>.Success(string.Empty));
 
         var handler = CreateHandler();

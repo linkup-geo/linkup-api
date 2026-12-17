@@ -7,12 +7,14 @@ using Application.Common.Options;
 using Application.Geo.Queries.GetDefaultLocation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
+using System.Text.Json;
 
 namespace Infrastructure.Services;
 
 public class LocationIqService(HttpClient httpClient, IOptions<LocationIqOptions> options) : ILocationIqService
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
     private readonly string _apiKey = options.Value.ApiKey;
 
 
@@ -32,7 +34,7 @@ public class LocationIqService(HttpClient httpClient, IOptions<LocationIqOptions
 
             var json = await response.Content.ReadAsStringAsync();
 
-            var result = JsonConvert.DeserializeObject<LocationIqResponse>(json);
+            var result = JsonSerializer.Deserialize<LocationIqResponse>(json, JsonOptions);
 
             if (result == null)
                 return Result<LocationIqResponse?>.Failure("Failed to parse response");

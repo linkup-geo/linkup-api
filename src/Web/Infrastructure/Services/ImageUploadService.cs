@@ -1,5 +1,6 @@
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
+using Domain.Constants;
 
 namespace Web.Infrastructure.Services;
 
@@ -42,6 +43,10 @@ public sealed class ImageUploadService : IImageUploadService
         {
             if (file is null || file.Length == 0)
                 continue;
+
+            if (file.Length > PostConstants.MaxPhotoSizeBytes)
+                throw new InvalidOperationException(
+                    $"Each image must be at most {PostConstants.MaxPhotoSizeBytes / (1024 * 1024)} MB.");
 
             await using var stream = file.OpenReadStream();
 
