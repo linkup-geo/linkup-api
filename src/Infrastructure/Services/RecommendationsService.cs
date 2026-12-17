@@ -2,15 +2,13 @@ using Application.Common;
 using Application.Common.Interfaces;
 using Application.Common.Models;
 using Application.Users.Queries.GetRecommendedUsers;
-using AutoMapper;
 
 namespace Infrastructure.Services;
 
 public class RecommendationsService(
     IPostRepository postRepo,
     IUserFollowRepository userFollowRepo,
-    IUserRepository userRepo,
-    IMapper mapper) : IRecommendationsService
+    IUserRepository userRepo) : IRecommendationsService
 {
     private const int MaxCount = 20;
     private const double RadiusMeters = 5000;
@@ -35,7 +33,7 @@ public class RecommendationsService(
                 .Where(c => usersDict.ContainsKey(c.UserId))
                 .Select(c => new RecommendedUserDto
                 {
-                    User = mapper.Map<User>(usersDict[c.UserId]),
+                    User = usersDict[c.UserId],
                     SameLocationsCount = c.SameLocations,
                     FollowersCount = null
                 })

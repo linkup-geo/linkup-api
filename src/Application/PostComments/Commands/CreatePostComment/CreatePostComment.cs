@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.PostComments.Commands.CreatePostComment;
 
@@ -14,7 +14,7 @@ public class CreatePostCommentCommand : IRequest<Result<string>>
 public class CreatePostCommentCommandHandler(ICommentService commentService, ICurrentUserService currentUserService)
     : IRequestHandler<CreatePostCommentCommand, Result<string>>
 {
-    public async Task<Result<string>> Handle(CreatePostCommentCommand request, CancellationToken ct)
+    public async ValueTask<Result<string>> Handle(CreatePostCommentCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id!;
         var createPostCommentDto = new CreatePostCommentDto

@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.Interfaces;
 using Domain.Enums;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.ForgotPassword;
 
@@ -18,7 +18,7 @@ public class ForgotPasswordCommandHandler(
     : IRequestHandler<ForgotPasswordCommand, Result>
 {
 
-    public async Task<Result> Handle(ForgotPasswordCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(ForgotPasswordCommand request, CancellationToken ct)
     {
         var userResult = await userService.GetUserByEmailAsync(request.Email);
         if (!userResult.IsSuccess || userResult.Value == null)

@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.PostComments.Queries.GetPostComments;
 
@@ -12,7 +12,7 @@ public class GetPostCommentsQuery : IRequest<Result<List<PostCommentResponseDto>
 public class GetPostCommentsQueryHandler(ICommentService commentService)
     : IRequestHandler<GetPostCommentsQuery, Result<List<PostCommentResponseDto>>>
 {
-    public async Task<Result<List<PostCommentResponseDto>>> Handle(GetPostCommentsQuery request, CancellationToken ct)
+    public async ValueTask<Result<List<PostCommentResponseDto>>> Handle(GetPostCommentsQuery request, CancellationToken ct)
     {
         return await commentService.GetPostCommentsAsync(request.PostId);
     }

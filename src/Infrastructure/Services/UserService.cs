@@ -3,7 +3,6 @@ using Application.Common.DTOs;
 using Application.Common.Interfaces;
 using Application.Common.Models;
 using Application.Users.Queries.GetUsersByDisplayName;
-using AutoMapper;
 using Domain.Entities;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -14,8 +13,7 @@ public class UserService(
     UserManager<ApplicationUser> userManager,
     IUserRepository userRepository,
     IUserFollowRepository userFollowRepository,
-    ICurrentUserService currentUser,
-    IMapper mapper) : IUserService
+    ICurrentUserService currentUser) : IUserService
 {
     public async Task<Result<User>> GetUserByIdAsync(string id)
     {
@@ -52,7 +50,7 @@ public class UserService(
 
         var mapped = users.Select(u =>
         {
-            var dto = mapper.Map<SearchedUserDto>(u);
+            var dto = u.ToSearchedDto();
             dto.IsFollowed = currentUserId != null && followingIds.Contains(u.Id);
             return dto;
         }).ToList();
@@ -94,7 +92,7 @@ public class UserService(
         if (user == null)
             return Result<UserProfileDto>.Failure("User not found");
 
-        var dto = mapper.Map<UserProfileDto>(user);
+        var dto = user.ToProfileDto();
 
         dto.FollowersCount = user.FollowersCount;
         dto.FollowingCount = user.FollowingCount;

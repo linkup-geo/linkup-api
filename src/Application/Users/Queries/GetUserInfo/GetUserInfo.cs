@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Users.Queries.GetUserInfo;
 
@@ -13,7 +13,7 @@ public class GetUserInfoQuery : IRequest<Result<UserProfileDto>>
 public class GetUserInfoQueryHandler(IUserService userService, ICurrentUserService currentUserService)
     : IRequestHandler<GetUserInfoQuery, Result<UserProfileDto>>
 {
-    public async Task<Result<UserProfileDto>> Handle(GetUserInfoQuery request,
+    public async ValueTask<Result<UserProfileDto>> Handle(GetUserInfoQuery request,
         CancellationToken ct)
     {
         var currentUserId = currentUserService.Id;

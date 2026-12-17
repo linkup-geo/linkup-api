@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.Interfaces;
 using Domain.Entities;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Commands.TogglePostReaction;
 
@@ -19,7 +19,7 @@ public class TogglePostLikeRequest
 public class TogglePostReactionCommandHandler(ICurrentUserService currentUserService, IPostRepository postRepo,
     IPostReactionRepository reactionRepo) : IRequestHandler<TogglePostReactionCommand, Result>
 {
-    public async Task<Result> Handle(TogglePostReactionCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(TogglePostReactionCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id!;
 

@@ -3,7 +3,6 @@ using Application.Common;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Application.Common.Models;
-using AutoMapper;
 using Domain.Enums;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -14,8 +13,7 @@ public class AccountService(
     UserManager<ApplicationUser> userManager,
     ITokenService tokenService,
     IVerificationTokenRepository verificationTokenRepo,
-    IRefreshTokenRepository refreshTokenRepo,
-    IMapper mapper) : IAccountService
+    IRefreshTokenRepository refreshTokenRepo) : IAccountService
 {
     private readonly CancellationToken ct = CancellationToken.None;
 
@@ -66,7 +64,7 @@ public class AccountService(
         var result = await userManager.CreateAsync(user, password);
 
         return result.Succeeded
-            ? Result<User>.Success(mapper.Map<User>(user))
+            ? Result<User>.Success(user.ToUser())
             : Result<User>.Failure("Failed to create user", 400);
     }
 
@@ -82,7 +80,7 @@ public class AccountService(
         if (!await userManager.CheckPasswordAsync(user, password))
             return Result<User>.Failure("Invalid email or password", 401);
 
-        return Result<User>.Success(mapper.Map<User>(user));
+        return Result<User>.Success(user.ToUser());
     }
 
     public async Task<Result<User>> LoginWithGoogleAsync(ClaimsPrincipal claimsPrincipal)
@@ -98,7 +96,7 @@ public class AccountService(
 
         var existingLoginUser = await userManager.FindByLoginAsync(provider, providerKey);
         if (existingLoginUser != null)
-            return Result<User>.Success(mapper.Map<User>(existingLoginUser));
+            return Result<User>.Success(existingLoginUser.ToUser());
 
         var user = await FindOrCreateUserAsync(email, displayName);
         await EnsureEmailConfirmedAsync(user);
@@ -114,7 +112,7 @@ public class AccountService(
                 string.Join(", ", loginResult.Errors.Select(e => e.Description)));
         }
 
-        return Result<User>.Success(mapper.Map<User>(user));
+        return Result<User>.Success(user.ToUser());
     }
 
     public async Task<Result> LogoutAsync(string refreshToken)
@@ -142,7 +140,7 @@ public class AccountService(
         if (user == null)
             return Result<string>.Failure("Failed to refresh token", 400);
 
-        var newAccessToken = tokenService.GenerateAccessToken(mapper.Map<User>(user));
+        var newAccessToken = tokenService.GenerateAccessToken(user.ToUser());
 
         return Result<string>.Success(newAccessToken);
     }

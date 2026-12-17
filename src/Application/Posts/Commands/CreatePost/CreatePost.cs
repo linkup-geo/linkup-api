@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Commands.CreatePost;
 
@@ -17,7 +17,7 @@ public class CreatePostCommand : IRequest<Result<string>>
 public class CreatePostCommandHandler(IPostService postService, ICurrentUserService currentUserService)
     : IRequestHandler<CreatePostCommand, Result<string>>
 {
-    public async Task<Result<string>> Handle(CreatePostCommand request, CancellationToken ct)
+    public async ValueTask<Result<string>> Handle(CreatePostCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id!;
         var createPostDto = new CreatePostDto

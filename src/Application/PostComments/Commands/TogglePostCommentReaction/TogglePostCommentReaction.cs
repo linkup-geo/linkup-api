@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.PostComments.Commands.TogglePostCommentReaction;
 
@@ -18,7 +18,7 @@ public class TogglePostCommentLikeRequest
 public class TogglePostCommentReactionCommandHandler(ICommentService commentService, ICurrentUserService currentUserService)
     : IRequestHandler<TogglePostCommentReactionCommand, Result>
 {
-    public async Task<Result> Handle(TogglePostCommentReactionCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(TogglePostCommentReactionCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id!;
         return await commentService.TogglePostCommentReactionAsync(request.CommentId, userId, request.IsLiked);

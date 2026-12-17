@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Commands.DeletePost;
 
@@ -13,7 +13,7 @@ public class DeletePostCommandHandler(ICloudinaryService cloudinaryService, IPos
     ICurrentUserService currentUser)
     : IRequestHandler<DeletePostCommand, Result>
 {
-    public async Task<Result> Handle(DeletePostCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(DeletePostCommand request, CancellationToken ct)
     {
         var post = await postRepo.GetPostWithPhotosAsync(request.PostId, ct);
         if (post == null)

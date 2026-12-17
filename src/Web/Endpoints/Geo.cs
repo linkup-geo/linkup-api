@@ -1,6 +1,6 @@
 using Application.Geo.Queries.GetDefaultLocation;
 using Application.Geo.Queries.ReverseGeocode;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Web.Infrastructure;
 

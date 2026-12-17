@@ -2,7 +2,7 @@ using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
 using Domain.Enums;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.Register;
 
@@ -27,7 +27,7 @@ public class RegisterCommandHandler(
     : IRequestHandler<RegisterCommand, Result<TokenPair>>
 {
 
-    public async Task<Result<TokenPair>> Handle(RegisterCommand request, CancellationToken ct)
+    public async ValueTask<Result<TokenPair>> Handle(RegisterCommand request, CancellationToken ct)
     {
         var creationResult = await accountService.CreateUserAsync(request.Email, request.DisplayName, request.Password);
         if (!creationResult.IsSuccess || creationResult.Value == null)

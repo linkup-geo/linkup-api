@@ -2,7 +2,6 @@ using Application.Common;
 using Application.Common.Interfaces;
 using Application.Common.Models;
 using Application.Common.Options;
-using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Identity;

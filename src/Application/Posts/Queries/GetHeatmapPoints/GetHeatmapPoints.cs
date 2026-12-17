@@ -1,6 +1,6 @@
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Queries.GetHeatmapPoints;
 
@@ -17,7 +17,7 @@ public class GetHeatmapPointsQuery : IRequest<Result<List<HeatmapPointDto>>>
 
 public class GetHeatmapPointsQueryHandler(IGeoService geoService) : IRequestHandler<GetHeatmapPointsQuery, Result<List<HeatmapPointDto>>>
 {
-    public async Task<Result<List<HeatmapPointDto>>> Handle(GetHeatmapPointsQuery request, CancellationToken ct)
+    public async ValueTask<Result<List<HeatmapPointDto>>> Handle(GetHeatmapPointsQuery request, CancellationToken ct)
     {
         return await geoService.GetHeatmapPointsAsync(request.MinLon, request.MaxLon, request.MinLat,
             request.MaxLat, request.Zoom, ct);

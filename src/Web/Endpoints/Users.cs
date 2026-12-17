@@ -2,7 +2,7 @@ using Application.Users.Commands.ToggleFollow;
 using Application.Users.Queries.GetRecommendedUsers;
 using Application.Users.Queries.GetUserInfo;
 using Application.Users.Queries.GetUsersByDisplayName;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Web.Infrastructure;
 

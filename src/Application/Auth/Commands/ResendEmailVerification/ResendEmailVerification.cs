@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.Common.Interfaces;
 using Domain.Enums;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.ResendEmailVerification;
 
@@ -18,7 +18,7 @@ public class ResendEmailVerificationCommandHandler(
     : IRequestHandler<ResendEmailVerificationCommand, Result>
 {
 
-    public async Task<Result> Handle(ResendEmailVerificationCommand request, CancellationToken ct)
+    public async ValueTask<Result> Handle(ResendEmailVerificationCommand request, CancellationToken ct)
     {
         var userId = currentUserService.Id;
         if (userId == null) return Result.Failure("Anauthorized", 401);

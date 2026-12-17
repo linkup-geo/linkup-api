@@ -1,28 +1,26 @@
 using FluentValidation;
-using MediatR;
+using Mediator;
 
 namespace Application.Common.Behaviors;
 
-public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
+/// <summary>
+/// Runs every registered validator for the message. Deliberately throws (mapped to a 400
+/// ValidationProblemDetails by the exception handler) instead of returning a Result.
+/// </summary>
+public sealed class ValidationBehavior<TMessage, TResponse>(IEnumerable<IValidator<TMessage>> validators)
+    : IPipelineBehavior<TMessage, TResponse>
+    where TMessage : IMessage
 {
-    private readonly IEnumerable<IValidator<TRequest>> _validators;
-
-    public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
-    {
-        _validators = validators;
-    }
-
-    public async Task<TResponse> Handle(
-        TRequest request,
-        RequestHandlerDelegate<TResponse> next,
+    public async ValueTask<TResponse> Handle(
+        TMessage message,
+        MessageHandlerDelegate<TMessage, TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (_validators.Any())
+        if (validators.Any())
         {
-            var context = new ValidationContext<TRequest>(request);
+            var context = new ValidationContext<TMessage>(message);
 
-            var failures = _validators
+            var failures = validators
                 .Select(v => v.Validate(context))
                 .SelectMany(r => r.Errors)
                 .Where(f => f != null)
@@ -34,6 +32,6 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
             }
         }
 
-        return await next();
+        return await next(message, cancellationToken);
     }
 }

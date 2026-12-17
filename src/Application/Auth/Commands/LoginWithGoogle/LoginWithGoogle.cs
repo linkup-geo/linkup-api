@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Application.Common;
 using Application.Common.Interfaces;
-using MediatR;
+using Mediator;
 
 namespace Application.Auth.Commands.LoginWithGoogle;
 
@@ -10,7 +10,7 @@ public record LoginWithGoogleCommand(ClaimsPrincipal ClaimsPrincipal) : IRequest
 public class LoginWithGoogleCommandHandler(IAccountService accountService, ITokenService tokenService)
     : IRequestHandler<LoginWithGoogleCommand, Result<string>>
 {
-    public async Task<Result<string>> Handle(LoginWithGoogleCommand request, CancellationToken ct)
+    public async ValueTask<Result<string>> Handle(LoginWithGoogleCommand request, CancellationToken ct)
     {
         var loginResult = await accountService.LoginWithGoogleAsync(request.ClaimsPrincipal);
 

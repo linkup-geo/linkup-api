@@ -15,7 +15,7 @@ using Application.Posts.Queries.GetPosts;
 using Application.Posts.Queries.GetUserPostRoutePoints;
 using Domain.Constants;
 using Domain.Enums;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Web.DTOs;
 using Web.Infrastructure;

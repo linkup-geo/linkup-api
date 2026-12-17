@@ -1,3 +1,4 @@
+using Application.Common.Mapping;
 using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
@@ -5,7 +6,6 @@ using Application.Common.Options;
 using Application.Posts.Commands.CreatePost;
 using Application.Posts.Commands.EditPost;
 using Application.Posts.Queries.GetPosts;
-using AutoMapper;
 using Domain.Constants;
 using Domain.Entities;
 using Domain.Enums;
@@ -17,7 +17,7 @@ using NetTopologySuite.Geometries;
 
 namespace Infrastructure.Services;
 
-public class PostService(IMapper mapper, UserManager<ApplicationUser> userManager, ICurrentUserService currentUser,
+public class PostService(UserManager<ApplicationUser> userManager, ICurrentUserService currentUser,
     ICloudinaryService cloudinaryService, IPostRepository postRepo, IUserFollowRepository userFollowRepo,
     IOptions<PostOptions> options)
     : IPostService
@@ -115,7 +115,7 @@ public class PostService(IMapper mapper, UserManager<ApplicationUser> userManage
 
         var converted = posts.Select(p =>
         {
-            var dto = mapper.Map<PostResponseDto>(p);
+            var dto = p.ToDto();
 
             if (authors.TryGetValue(p.AuthorId, out var author))
             {
@@ -199,7 +199,7 @@ public class PostService(IMapper mapper, UserManager<ApplicationUser> userManage
         var isLiked = currentUser?.Id is not null &&
             await postRepo.IsPostLikedByUserAsync(postId, currentUser.Id, ct);
 
-        var dto = mapper.Map<PostResponseDto>(post);
+        var dto = post.ToDto();
 
         dto.Author = new AuthorDto
         {

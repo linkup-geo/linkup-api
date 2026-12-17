@@ -1,8 +1,8 @@
+using Application.Common.Mapping;
 using Application.Common;
 using Application.Common.Interfaces;
 using Application.PostComments.Commands.CreatePostComment;
 using Application.PostComments.Queries.GetPostComments;
-using AutoMapper;
 using Domain.Entities;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -15,8 +15,7 @@ public class CommentService(
     ICommentReactionRepository reactionRepo,
     IPostRepository postRepo,
     UserManager<ApplicationUser> userManager,
-    ICurrentUserService currentUser,
-    IMapper mapper) : ICommentService
+    ICurrentUserService currentUser) : ICommentService
 {
     public async Task<Result<string>> CreatePostCommentAsync(CreatePostCommentDto dto)
     {
@@ -59,7 +58,7 @@ public class CommentService(
 
         var comments = await commentRepo.GetPostCommentsAsync(postId, ct);
 
-        var dtoList = mapper.Map<List<PostCommentResponseDto>>(comments);
+        var dtoList = comments.Select(c => c.ToDto()).ToList();
 
         // Load authors
         var authorIds = dtoList.Select(c => c.Author.Id).Distinct().ToList();

@@ -1,8 +1,7 @@
+using Infrastructure.Identity;
 using Application.Common;
 using Application.Common.Interfaces;
 using Application.Common.Models;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite;
@@ -10,7 +9,7 @@ using NetTopologySuite.Geometries;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public class PostRepository(ApplicationDbContext dbContext, IMapper mapper) : IPostRepository
+public class PostRepository(ApplicationDbContext dbContext) : IPostRepository
 {
     public async Task<List<Post>> GetTopPostsAsync(DateTime minCreatedAt, int offset, int pageSize, double? lat, double? lng, double? radiusKm, CancellationToken ct)
     {
@@ -35,7 +34,7 @@ public class PostRepository(ApplicationDbContext dbContext, IMapper mapper) : IP
     {
         var users = await dbContext.Users
             .Where(u => authorIds.Contains(u.Id))
-            .ProjectTo<User>(mapper.ConfigurationProvider)
+            .ProjectToUser()
             .ToDictionaryAsync(u => u.Id, ct);
 
         return users;

@@ -2,7 +2,7 @@ using Application.Common;
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
 using Domain.Enums;
-using MediatR;
+using Mediator;
 
 namespace Application.Posts.Queries.GetPosts;
 
@@ -26,7 +26,7 @@ public class GetPostsQuery : IRequest<Result<PagedResult<PostResponseDto>>>
 public class GetPostsQueryHandler(IPostService postService)
     : IRequestHandler<GetPostsQuery, Result<PagedResult<PostResponseDto>>>
 {
-    public async Task<Result<PagedResult<PostResponseDto>>> Handle(GetPostsQuery request, CancellationToken ct)
+    public async ValueTask<Result<PagedResult<PostResponseDto>>> Handle(GetPostsQuery request, CancellationToken ct)
     {
         return request.Params.SortType switch
         {
