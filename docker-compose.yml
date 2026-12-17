@@ -1,0 +1,57 @@
+# Local stack: PostGIS + the API.
+# Secrets are NOT stored here. Export them in your shell (or put them in an .env
+# file next to this one, which docker compose loads automatically) before `docker compose up`.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-linkup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-linkup}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-linkup};Username=${POSTGRES_USER:-linkup};Password=${POSTGRES_PASSWORD}
+      Client__Url: ${CLIENT_URL:-http://localhost:3000}
+      Jwt__Issuer: ${JWT_ISSUER:-linkup-api}
+      Jwt__Audience: ${JWT_AUDIENCE:-linkup-client}
+      Jwt__AccessToken__Key: ${JWT_ACCESS_KEY:?set JWT_ACCESS_KEY (>= 32 chars)}
+      Jwt__AccessToken__ExpireMinutes: ${JWT_ACCESS_EXPIRE_MINUTES:-15}
+      Jwt__RefreshToken__Key: ${JWT_REFRESH_KEY:-unused-until-step-8}
+      Jwt__RefreshToken__ExpireDays: ${JWT_REFRESH_EXPIRE_DAYS:-7}
+      Jwt__VerificationToken__Key: ${JWT_VERIFICATION_KEY:-unused-until-step-8}
+      Jwt__VerificationToken__ExpireMinutes: ${JWT_VERIFICATION_EXPIRE_MINUTES:-60}
+      Jwt__VerificationToken__CooldownSeconds: ${JWT_VERIFICATION_COOLDOWN_SECONDS:-60}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
+      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
+      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      LocationIQ__ApiKey: ${LOCATIONIQ_API_KEY:-}
+      SmtpSettings__Server: ${SMTP_SERVER:-}
+      SmtpSettings__Port: ${SMTP_PORT:-587}
+      SmtpSettings__SenderName: ${SMTP_SENDER_NAME:-LinkUp}
+      SmtpSettings__SenderEmail: ${SMTP_SENDER_EMAIL:-}
+      SmtpSettings__Username: ${SMTP_USERNAME:-}
+      SmtpSettings__Password: ${SMTP_PASSWORD:-}
+      SmtpSettings__UseSsl: ${SMTP_USE_SSL:-false}
+      PostOptions__TopPostsRangeDays: ${TOP_POSTS_RANGE_DAYS:-40}
+
+volumes:
+  db-data:

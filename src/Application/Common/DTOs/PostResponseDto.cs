@@ -27,12 +27,6 @@ public class PostPhotoDto
     public string PublicId { get; set; } = null!;
 }
 
-public class PagedPostsDto
-{
-    public List<PostResponseDto> Items { get; set; } = [];
-    public string? NextCursor { get; set; }
-}
-
 public class Mapping : Profile
 {
     public Mapping()
@@ -44,4 +38,4 @@ public class Mapping : Profile
 
         CreateMap<PostPhoto, PostPhotoDto>();
     }
-}
+}

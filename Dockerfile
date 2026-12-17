@@ -1,27 +1,31 @@
 # ----------------------
 # 1. Build stage
 # ----------------------
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# копіюємо sln і всі проекти
-COPY *.sln .
+# Copy build props and the solution first so the restore layer is cached
+COPY global.json Directory.Build.props Directory.Packages.props *.sln ./
 COPY src/ ./src/
 
-# відновлення залежностей
-RUN dotnet restore ./src/Web/Web.csproj
+# Restore dependencies
+RUN dotnet restore linkup-api.sln
 
-# збірка та публікація
-RUN dotnet publish ./src/Web/Web.csproj -c Release -o /app/publish
+# Build and publish
+RUN dotnet publish ./src/Web/Web.csproj -c Release --no-restore -o /app/publish
 
 # ----------------------
 # 2. Runtime stage
 # ----------------------
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-# копіюємо результати збірки
 COPY --from=build /app/publish .
 
-# задаємо точку входу
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+# Run as the non-root "app" user shipped with the base image
+USER app
+
 ENTRYPOINT ["dotnet", "Web.dll"]

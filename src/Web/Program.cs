@@ -119,15 +119,15 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddMediatR(cfg =>
 {
-    cfg.RegisterServicesFromAssembly(typeof(Application.Weather.Queries.GetWeatherQuery).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(Application.Common.Interfaces.ICurrentUserService).Assembly);
 });
 
 
 builder.Services.AddAutoMapper(
-    typeof(Application.AssemblyMarker).Assembly,
+    typeof(Application.Common.Interfaces.ICurrentUserService).Assembly,
     typeof(UserProfile).Assembly
 );
-builder.Services.AddValidatorsFromAssembly(typeof(Application.AssemblyMarker).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(Application.Common.Interfaces.ICurrentUserService).Assembly);
 builder.Services.AddExceptionHandler<CustomExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
