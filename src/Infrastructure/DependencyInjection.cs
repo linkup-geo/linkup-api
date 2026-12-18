@@ -41,18 +41,22 @@ public static class DependencyInjection
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<ICloudinaryService, CloudinaryService>();
         services.AddScoped<IImageValidationService, ImageValidationService>();
-        services.AddHttpClient<ILocationIqService, LocationIqService>();
+        services.AddHttpClient<IGeocoder, LocationIqGeocoder>(client =>
+        {
+            client.BaseAddress = new Uri("https://us1.locationiq.com/v1/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+        services.AddScoped<IGeoQueries, GeoQueries>();
+        services.AddHostedService<ClusterRefreshService>();
 
         services.AddScoped<IPostService, PostService>();
         services.AddScoped<ICommentService, CommentService>();
-        services.AddScoped<IGeoService, GeoService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IRecommendationsService, RecommendationsService>();
         services.AddScoped<IVerificationLinkService, VerificationLinkService>();
 
-        services.AddScoped<IGeoRepository, GeoRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IPostReactionRepository, PostReactionRepository>();
         services.AddScoped<ICommentRepository, CommentRepository>();
