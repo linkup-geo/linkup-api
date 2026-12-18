@@ -58,8 +58,8 @@ dotnet ef migrations add <Name> -p src/Infrastructure -s src/Web -o Persistence/
 dotnet ef migrations has-pending-model-changes -p src/Infrastructure -s src/Web
 ```
 
-`dotnet ef` uses `DesignTimeDbContextFactory` (a placeholder connection), so `database update` needs
-`--connection`. In Development the API applies migrations on startup (`Database:MigrateOnStartup`).
+`migrations add` and `has-pending-model-changes` never connect to the database and need no configuration;
+`database update` needs a connection (your configuration, or `--connection`). In Development the API applies migrations on startup (`Database:MigrateOnStartup`).
 Every change to the model ships with its migration in the same PR.
 
 ## Frontend and the API contract
