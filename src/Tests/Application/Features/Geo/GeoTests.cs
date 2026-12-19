@@ -1,5 +1,4 @@
 using Application.Common.Interfaces;
-using Application.Common.Results;
 using Application.Features.Geo;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
@@ -21,15 +20,15 @@ public class ReverseGeocodeTests
     }
 
     [Fact]
-    public async Task GeocoderFailure_IsGenericFailure()
+    public async Task PlaceWithoutAName_IsNull()
     {
         _geocoder.Setup(g => g.ReverseGeocodeAsync(It.IsAny<double>(), It.IsAny<double>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string?)null);
 
         var result = await new ReverseGeocodeHandler(_geocoder.Object).Handle(new ReverseGeocodeQuery(50, 30), default);
 
-        Assert.Equal(ErrorType.Failure, result.Error!.Type);
-        Assert.Equal("Failed to reverse geocode", result.Error.Message);
+        Assert.True(result.IsSuccess);
+        Assert.Null(result.Value);
     }
 
     [Theory]

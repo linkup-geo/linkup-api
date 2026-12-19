@@ -31,6 +31,7 @@ services:
       Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-linkup};Username=${POSTGRES_USER:-linkup};Password=${POSTGRES_PASSWORD}
       Client__Url: ${CLIENT_URL:-http://localhost:3000}
+      UiServer__Secret: ${UI_SERVER_SECRET:-}
       Jwt__Issuer: ${JWT_ISSUER:-linkup-api}
       Jwt__Audience: ${JWT_AUDIENCE:-linkup-client}
       Jwt__AccessToken__Key: ${JWT_ACCESS_KEY:?set JWT_ACCESS_KEY (>= 32 chars)}

@@ -31,18 +31,44 @@ public class RefreshTokenCommandHandlerTests
     [InlineData(29, false)]
     [InlineData(30, false)]
     [InlineData(31, true)]
-    public async Task Handle_EndsOtherSessions_OnlyWhenAReplacedTokenComesBackLate(int secondsAgo, bool endsSessions)
+    public async Task Handle_AcceptsAReplacedToken_OnlyWithinTheGracePeriod(int secondsAgo, bool endsSessions)
     {
-        var replaced = _t.AddRefreshToken("replaced", revoked: true);
-        _t.Db.Entry(replaced).Property(t => t.ReplacedAt).CurrentValue = _t.UtcNow;
-        await _t.Db.SaveChangesAsync();
+        await AddReplacedTokenAsync();
         var other = _t.AddRefreshToken("other-device");
         _t.Time.Now = _t.Time.Now.AddSeconds(secondsAgo);
 
         var result = await Refresh("replaced");
 
-        Assert.Equal(ErrorType.Unauthorized, result.Error!.Type);
+        Assert.Equal(endsSessions, result.IsFailure);
         Assert.Equal(endsSessions, other.IsRevoked);
+    }
+
+    private async Task AddReplacedTokenAsync()
+    {
+        var replaced = _t.AddRefreshToken("replaced", revoked: true);
+        _t.Db.Entry(replaced).Property(t => t.ReplacedAt).CurrentValue = _t.UtcNow;
+        await _t.Db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Logout_AlsoStopsATokenReplacedMomentsAgo()
+    {
+        await AddReplacedTokenAsync();
+        _t.AddRefreshToken("current");
+
+        await new LogoutCommandHandler(_t.Db, _t.Tokens.Object, _t.Time).Handle(new LogoutCommand("current"), default);
+
+        Assert.Equal(ErrorType.Unauthorized, (await Refresh("replaced")).Error!.Type);
+    }
+
+    [Fact]
+    public async Task EndingAllSessions_AlsoStopsATokenReplacedMomentsAgo()
+    {
+        await AddReplacedTokenAsync();
+        _t.AddRefreshToken("stolen", revoked: true);
+        await Refresh("stolen");
+
+        Assert.Equal(ErrorType.Unauthorized, (await Refresh("replaced")).Error!.Type);
     }
 
     [Fact]

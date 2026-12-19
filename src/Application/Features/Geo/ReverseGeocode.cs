@@ -5,7 +5,8 @@ using Mediator;
 
 namespace Application.Features.Geo;
 
-public sealed record ReverseGeocodeQuery(double Lat, double Lon) : IRequest<Result<string>>;
+/// <summary>The name of the place at a point, or null when it has none (open sea) or the geocoder is down.</summary>
+public sealed record ReverseGeocodeQuery(double Lat, double Lon) : IRequest<Result<string?>>;
 
 public sealed class ReverseGeocodeValidator : AbstractValidator<ReverseGeocodeQuery>
 {
@@ -16,13 +17,8 @@ public sealed class ReverseGeocodeValidator : AbstractValidator<ReverseGeocodeQu
     }
 }
 
-public sealed class ReverseGeocodeHandler(IGeocoder geocoder) : IRequestHandler<ReverseGeocodeQuery, Result<string>>
+public sealed class ReverseGeocodeHandler(IGeocoder geocoder) : IRequestHandler<ReverseGeocodeQuery, Result<string?>>
 {
-    public async ValueTask<Result<string>> Handle(ReverseGeocodeQuery request, CancellationToken ct)
-    {
-        var place = await geocoder.ReverseGeocodeAsync(request.Lat, request.Lon, ct);
-        return place is null
-            ? Error.Failure("Geo.ReverseGeocodeFailed", "Failed to reverse geocode")
-            : place;
-    }
+    public async ValueTask<Result<string?>> Handle(ReverseGeocodeQuery request, CancellationToken ct) =>
+        await geocoder.ReverseGeocodeAsync(request.Lat, request.Lon, ct);
 }
