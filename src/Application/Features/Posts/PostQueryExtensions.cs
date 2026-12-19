@@ -50,7 +50,10 @@ internal static class PostQueryExtensions
                 ReactionCount = db.PostReactions.Count(r => r.PostId == p.Id),
                 CommentCount = db.PostComments.Count(c => c.PostId == p.Id),
                 IsLiked = userId != null && db.PostReactions.Any(r => r.PostId == p.Id && r.UserId == userId),
-                Photos = p.PostPhotos.Select(ph => new { ph.Id, ph.Url, ph.PublicId }).ToList()
+                Photos = p.PostPhotos
+                    .OrderBy(ph => ph.Position).ThenBy(ph => ph.Id)
+                    .Select(ph => new PostPhotoDto(ph.Id, ph.Url, ph.PublicId, ph.Width, ph.Height))
+                    .ToList()
             }).ToListAsync(ct);
 
         // Coordinates are read from the point here, not in SQL: ST_X/ST_Y do not take geography.
@@ -64,7 +67,7 @@ internal static class PostQueryExtensions
             r.IsLiked,
             r.CommentCount,
             r.CreatedAt,
-            r.Photos.Select(ph => new PostPhotoDto(ph.Id, ph.Url, ph.PublicId)).ToList(),
+            r.Photos,
             new PostAuthorDto(r.Author.Id, r.Author.DisplayName))).ToList();
     }
 }

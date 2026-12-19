@@ -51,6 +51,9 @@ The browser reaches the API through the UI's server. `UiServer:Secret` (the UI's
 API trust the client address that server sends, which the login rate limit counts by, and build Google's callback
 on `Client:Url`. Without it every user behind the UI's server shares one limit.
 
+Photos never pass through the API: `POST /api/posts/photo-uploads` hands out signed permits, the browser uploads to
+Cloudinary and sends Cloudinary's signed answer along with the post. `IImageStorage.VerifyUpload` checks it.
+
 ## Commands
 
 ```bash

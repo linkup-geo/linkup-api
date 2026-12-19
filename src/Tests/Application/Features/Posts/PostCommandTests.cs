@@ -21,6 +21,21 @@ public class PostValidatorTests
         Assert.False(new CreatePostValidator().Validate(new CreatePostCommand(new string('A', 301))).IsValid);
 
     [Theory]
+    [InlineData(800, 600, true)]
+    [InlineData(0, 600, false)]
+    [InlineData(800, -1, false)]
+    public void Create_ChecksPhotoSizes(int width, int height, bool valid) =>
+        Assert.Equal(valid, new CreatePostValidator().Validate(new CreatePostCommand(
+            "Valid content", Photos: [new UploadedPhoto("a", 1, "s", width, height)])).IsValid);
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(10, true)]
+    [InlineData(11, false)]
+    public void PhotoUploads_AreLimited(int count, bool valid) =>
+        Assert.Equal(valid, new RequestPhotoUploadsValidator().Validate(new RequestPhotoUploadsCommand(count)).IsValid);
+
+    [Theory]
     [InlineData(null, true)]
     [InlineData("", false)]
     [InlineData("1234", false)]
@@ -37,8 +52,7 @@ public class PostValidatorTests
 public class CreatePostTests
 {
     private static CreatePostHandler Handler(PostTestContext c) =>
-        new(c.Db, c.CurrentUser.Object, c.Storage.Object, c.Validator.Object, c.Time,
-            NullLogger<CreatePostHandler>.Instance);
+        new(c.Db, c.CurrentUser.Object, c.Storage.Object, c.Time);
 
     [Fact]
     public async Task SavesEveryFieldAndReturnsTheId()
@@ -46,7 +60,7 @@ public class CreatePostTests
         var c = await PostTestContext.Create();
 
         var result = await Handler(c).Handle(
-            new CreatePostCommand("Hello world!", 10, 20, "Somewhere", PostTestContext.Files("a")), default);
+            new CreatePostCommand("Hello world!", 10, 20, "Somewhere", PostTestContext.Photos("a")), default);
 
         Assert.True(result.IsSuccess);
         var post = await c.Db.Posts.Include(p => p.PostPhotos).SingleAsync();
@@ -57,56 +71,56 @@ public class CreatePostTests
         Assert.Equal(10, post.Location!.Y);
         Assert.Equal(20, post.Location.X);
         Assert.Equal(PostTestContext.Now, post.CreatedAt);
-        Assert.Equal("a", Assert.Single(post.PostPhotos).PublicId);
+        var photo = Assert.Single(post.PostPhotos);
+        Assert.Equal("a", photo.PublicId);
+        Assert.Equal("https://img/a", photo.Url);
+        Assert.Equal((800, 600), (photo.Width, photo.Height));
     }
 
     [Fact]
-    public async Task FailedUpload_SavesNothingAndRemovesTheEarlierUploads()
+    public async Task KeepsThePhotosInOrder()
     {
         var c = await PostTestContext.Create();
-        c.FailUpload("b");
+
+        await Handler(c).Handle(
+            new CreatePostCommand("Test content", Photos: PostTestContext.Photos("c", "a", "b")), default);
+
+        Assert.Equal(["c", "a", "b"], await c.Db.PostPhotos.OrderBy(p => p.Position).Select(p => p.PublicId).ToListAsync());
+    }
+
+    [Fact]
+    public async Task PhotoTheStorageDidNotSign_IsRejected()
+    {
+        var c = await PostTestContext.Create();
+        c.RefuseUpload("b");
 
         var result = await Handler(c).Handle(
-            new CreatePostCommand("Test content", Photos: PostTestContext.Files("a", "b")), default);
+            new CreatePostCommand("Test content", Photos: PostTestContext.Photos("a", "b")), default);
 
-        Assert.Equal("Images.UploadFailed", result.Error!.Code);
+        Assert.Equal(PostErrors.InvalidPhoto, result.Error);
         Assert.Empty(c.Db.Posts);
-        Assert.Equal(["a"], c.Deleted);
     }
 
     [Fact]
-    public async Task ThrownUpload_RemovesTheEarlierUploads()
+    public async Task PhotoCanBeUsedOnlyOnce()
     {
         var c = await PostTestContext.Create();
-        c.Storage
-            .Setup(s => s.UploadAsync(It.IsAny<Stream>(), "b", It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new HttpRequestException());
+        await Handler(c).Handle(new CreatePostCommand("Test content", Photos: PostTestContext.Photos("a")), default);
 
-        await Assert.ThrowsAsync<HttpRequestException>(async () => await Handler(c).Handle(
-            new CreatePostCommand("Test content", Photos: PostTestContext.Files("a", "b")), default));
+        var again = await Handler(c).Handle(
+            new CreatePostCommand("Test content", Photos: PostTestContext.Photos("a")), default);
+        var twice = await Handler(c).Handle(
+            new CreatePostCommand("Test content", Photos: PostTestContext.Photos("b", "b")), default);
 
-        Assert.Equal(["a"], c.Deleted);
-    }
-
-    [Fact]
-    public async Task InvalidImage_UploadsNothing()
-    {
-        var c = await PostTestContext.Create();
-        c.Validator.Setup(v => v.IsValidImage(It.IsAny<Stream>())).Returns(false);
-
-        var result = await Handler(c).Handle(
-            new CreatePostCommand("Test content", Photos: PostTestContext.Files("a")), default);
-
-        Assert.Equal(PostErrors.InvalidImage, result.Error);
-        c.Storage.Verify(
-            s => s.UploadAsync(It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(PostErrors.InvalidPhoto, again.Error);
+        Assert.Equal(PostErrors.InvalidPhoto, twice.Error);
     }
 
     [Fact]
     public async Task TooManyPhotos_IsRejected()
     {
         var c = await PostTestContext.Create();
-        var files = PostTestContext.Files(Enumerable.Range(0, 11).Select(i => $"f{i}").ToArray());
+        var files = PostTestContext.Photos(Enumerable.Range(0, 11).Select(i => $"f{i}").ToArray());
 
         var result = await Handler(c).Handle(new CreatePostCommand("Test content", Photos: files), default);
 
@@ -117,7 +131,7 @@ public class CreatePostTests
 public class EditPostTests
 {
     private static EditPostHandler Handler(PostTestContext c) =>
-        new(c.Db, c.CurrentUser.Object, c.Storage.Object, c.Validator.Object, c.Time,
+        new(c.Db, c.CurrentUser.Object, c.Storage.Object, c.Time,
             NullLogger<EditPostHandler>.Instance);
 
     private static async Task<PostTestContext> WithPost(string author = "me", int photos = 2)
@@ -137,7 +151,7 @@ public class EditPostTests
         var c = await WithPost();
 
         var result = await Handler(c).Handle(new EditPostCommand(
-            "p1", "Updated content", PhotosToAdd: PostTestContext.Files("new"), PhotosToDelete: ["old0"]), default);
+            "p1", "Updated content", PhotosToAdd: PostTestContext.Photos("new"), PhotosToDelete: ["old0"]), default);
 
         Assert.True(result.IsSuccess);
         var post = await c.Db.Posts.Include(p => p.PostPhotos).SingleAsync();
@@ -166,12 +180,12 @@ public class EditPostTests
     }
 
     [Fact]
-    public async Task SomeoneElsesPost_IsForbiddenAndUploadsNothing()
+    public async Task SomeoneElsesPost_IsForbidden()
     {
         var c = await WithPost(author: "other");
 
         var result = await Handler(c).Handle(
-            new EditPostCommand("p1", PhotosToAdd: PostTestContext.Files("new")), default);
+            new EditPostCommand("p1", PhotosToAdd: PostTestContext.Photos("new")), default);
 
         Assert.Equal(ErrorType.Forbidden, result.Error!.Type);
         c.Storage.VerifyNoOtherCalls();
@@ -197,19 +211,19 @@ public class EditPostTests
         List<string> toDelete = removing == 0 ? [] : ["old0"];
 
         var result = await Handler(c).Handle(new EditPostCommand(
-            "p1", PhotosToAdd: PostTestContext.Files("new"), PhotosToDelete: toDelete), default);
+            "p1", PhotosToAdd: PostTestContext.Photos("new"), PhotosToDelete: toDelete), default);
 
         Assert.Equal(allowed, result.IsSuccess);
     }
 
     [Fact]
-    public async Task FailedUpload_KeepsTheOldPhotos()
+    public async Task RefusedPhoto_KeepsTheOldPhotos()
     {
         var c = await WithPost();
-        c.FailUpload("new");
+        c.RefuseUpload("new");
 
         var result = await Handler(c).Handle(new EditPostCommand(
-            "p1", PhotosToAdd: PostTestContext.Files("new"), PhotosToDelete: ["old0"]), default);
+            "p1", PhotosToAdd: PostTestContext.Photos("new"), PhotosToDelete: ["old0"]), default);
 
         Assert.True(result.IsFailure);
         Assert.Equal(2, await c.Db.PostPhotos.CountAsync());

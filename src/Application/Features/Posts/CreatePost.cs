@@ -4,7 +4,6 @@ using Domain.Common;
 using Domain.Entities;
 using FluentValidation;
 using Mediator;
-using Microsoft.Extensions.Logging;
 
 namespace Application.Features.Posts;
 
@@ -14,7 +13,7 @@ public sealed record CreatePostCommand(
     double? Latitude = null,
     double? Longitude = null,
     string? Address = null,
-    IReadOnlyList<FileUpload>? Photos = null) : IRequest<Result<string>>;
+    IReadOnlyList<UploadedPhoto>? Photos = null) : IRequest<Result<string>>;
 
 public sealed class CreatePostValidator : AbstractValidator<CreatePostCommand>
 {
@@ -24,6 +23,7 @@ public sealed class CreatePostValidator : AbstractValidator<CreatePostCommand>
             .NotEmpty().WithMessage("Content is required")
             .MinimumLength(5).WithMessage("Content is too short")
             .MaximumLength(300).WithMessage("Content is too long");
+        RuleForEach(x => x.Photos).SetValidator(new UploadedPhotoValidator());
     }
 }
 
@@ -31,9 +31,7 @@ public sealed class CreatePostHandler(
     IApplicationDbContext db,
     ICurrentUser currentUser,
     IImageStorage storage,
-    IImageValidator validator,
-    TimeProvider time,
-    ILogger<CreatePostHandler> logger)
+    TimeProvider time)
     : IRequestHandler<CreatePostCommand, Result<string>>
 {
     public async ValueTask<Result<string>> Handle(CreatePostCommand request, CancellationToken ct)
@@ -49,29 +47,17 @@ public sealed class CreatePostHandler(
             request.Address,
             time.GetUtcNow().UtcDateTime);
 
-        var files = request.Photos ?? [];
-        if (!post.CanChangePhotos(files.Count, 0))
+        var uploads = request.Photos ?? [];
+        if (!post.CanChangePhotos(uploads.Count, 0))
             return PostErrors.TooManyPhotos;
 
-        if (PhotoUploads.Validate(files, validator) is { } invalid)
-            return invalid;
+        var photos = await PhotoUploads.AcceptAsync(db, storage, uploads, ct);
+        if (photos.Error is { } error)
+            return error;
 
-        var upload = await PhotoUploads.UploadAsync(storage, files, logger, ct);
-        if (upload.Error is { } uploadError)
-            return uploadError;
-
-        post.AddPhotos(upload.Value);
+        post.AddPhotos(photos.Value);
         db.Posts.Add(post);
-
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            await PhotoUploads.DeleteAsync(storage, upload.Value, logger);
-            throw;
-        }
+        await db.SaveChangesAsync(ct);
 
         return post.Id;
     }
