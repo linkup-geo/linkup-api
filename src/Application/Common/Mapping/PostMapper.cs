@@ -1,5 +1,4 @@
 using Application.Common.DTOs;
-using Application.PostComments.Queries.GetPostComments;
 using Domain.Entities;
 using Riok.Mapperly.Abstractions;
 
@@ -23,16 +22,7 @@ public static partial class PostMapper
 
     public static partial PostPhotoDto ToDto(this PostPhoto photo);
 
-    [MapProperty(nameof(PostComment.PostCommentReactions) + "." + nameof(List<PostCommentReaction>.Count),
-        nameof(PostCommentResponseDto.ReactionCount))]
-    [MapPropertyFromSource(nameof(PostCommentResponseDto.Author), Use = nameof(ToAuthor))]
-    [MapperIgnoreTarget(nameof(PostCommentResponseDto.IsLikedByCurrentUser))]
-    public static partial PostCommentResponseDto ToDto(this PostComment comment);
-
     private static double? GetLatitude(Post post) => post.Location?.Y;
 
     private static double? GetLongitude(Post post) => post.Location?.X;
-
-    // DisplayName is filled in once the authors are loaded.
-    private static AuthorDto ToAuthor(PostComment comment) => new() { Id = comment.AuthorId };
 }
