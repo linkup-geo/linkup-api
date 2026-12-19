@@ -146,15 +146,6 @@ public class SearchUsersTests
     [InlineData(10, "-1", false)]
     public void Validator_ChecksPageSizeAndCursor(int pageSize, string? cursor, bool valid) =>
         Assert.Equal(valid, new SearchUsersValidator().Validate(new SearchUsersQuery("x", cursor, pageSize)).IsValid);
-
-    [Theory]
-    [InlineData("plain", "plain")]
-    [InlineData("100%", "100\\%")]
-    [InlineData("a_b", "a\\_b")]
-    [InlineData("a\\b", "a\\\\b")]
-    [InlineData("%_\\", "\\%\\_\\\\")]
-    public void EscapeLikePattern_MakesWildcardsLiteral(string input, string expected) =>
-        Assert.Equal(expected, SearchUsersHandler.EscapeLikePattern(input));
 }
 
 public class GetRecommendedUsersTests

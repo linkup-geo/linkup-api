@@ -1,9 +1,5 @@
 using Application.Common.DTOs;
 using Application.Common.Interfaces;
-using Application.PostComments.Commands.CreatePostComment;
-using Application.PostComments.Commands.DeletePostComment;
-using Application.PostComments.Commands.TogglePostCommentReaction;
-using Application.PostComments.Queries.GetPostComments;
 using Application.Posts.Commands.CreatePost;
 using Application.Posts.Commands.DeletePost;
 using Application.Posts.Commands.EditPost;
@@ -27,17 +23,13 @@ public class Posts : EndpointGroupBase
         app.MapGroup(this)
            .MapGet(GetPosts, "")
            .MapDelete(DeletePost, "{postId}")
-           .MapDelete(DeletePostComment, "{postId}/comments/{commentId}")
-           .MapGet(GetPost, "{postId}")
-           .MapGet(GetPostComments, "{postId}/comments");
+           .MapGet(GetPost, "{postId}");
 
         app.MapGroup(this)
            .RequireAuthorization()
            .MapPost(CreatePost, "")
            .MapPatch(EditPost, "{postId}")
-           .MapPost(TogglePostReaction, "{postId}/toggle-reaction")
-           .MapPost(TogglePostCommentReaction, "{postId}/comments/{commentId}/toggle-reaction")
-           .MapPost(CreatePostComment, "{postId}/comments");
+           .MapPost(TogglePostReaction, "{postId}/toggle-reaction");
     }
 
     public async Task<IResult> GetPosts(
@@ -88,47 +80,10 @@ public class Posts : EndpointGroupBase
         return result.IsSuccess ? Results.Ok() : Results.BadRequest(result.Error);
     }
 
-    public async Task<IResult> TogglePostCommentReaction(ISender sender, [FromRoute] string postId,
-        [FromRoute] string commentId, [FromBody] TogglePostCommentLikeRequest request)
-    {
-        var result = await sender.Send(new TogglePostCommentReactionCommand
-        {
-            CommentId = commentId,
-            IsLiked = request.IsLiked
-        });
-
-        return result.IsSuccess ? Results.Ok() : Results.BadRequest(result.Error);
-    }
-
-    public async Task<IResult> CreatePostComment(ISender sender, [FromRoute] string postId,
-        [FromBody] CreatePostCommentRequest request)
-    {
-        var command = new CreatePostCommentCommand
-        {
-            PostId = postId,
-            Content = request.Content,
-            RepliedTo = request.RepliedTo
-        };
-        var result = await sender.Send(command);
-        return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
-    }
-
     public async Task<IResult> DeletePost(string postId, ISender sender)
     {
         var result = await sender.Send(new DeletePostCommand { PostId = postId });
         return result.IsSuccess ? Results.Ok() : Results.BadRequest(result.Error);
-    }
-
-    public async Task<IResult> DeletePostComment(string postId, string commentId, ISender sender)
-    {
-        var result = await sender.Send(new DeletePostCommentCommand { CommentId = commentId });
-        return result.IsSuccess ? Results.Ok() : Results.BadRequest(result.Error);
-    }
-
-    public async Task<IResult> GetPostComments([FromRoute] string postId, ISender sender)
-    {
-        var result = await sender.Send(new GetPostCommentsQuery { PostId = postId });
-        return result.IsSuccess ? Results.Ok(result.Value) : Results.BadRequest(result.Error);
     }
 
     public async Task<IResult> CreatePost(

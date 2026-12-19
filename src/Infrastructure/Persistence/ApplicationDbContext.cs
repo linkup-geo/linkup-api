@@ -70,6 +70,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(pc => pc.AuthorId);
+
+            // The comments of a post, newest first.
+            entity.HasIndex(pc => new { pc.PostId, pc.CreatedAt });
         });
 
         builder.Entity<UserFollow>(entity =>

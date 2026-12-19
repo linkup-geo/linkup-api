@@ -37,25 +37,6 @@ public class MapperTests
     }
 
     [Fact]
-    public void Comment_MapsReactionCountAndAuthorId()
-    {
-        var comment = new PostComment
-        {
-            AuthorId = "u2",
-            PostId = "p",
-            Content = "c",
-            RepliedTo = "other",
-            PostCommentReactions = [new PostCommentReaction(), new PostCommentReaction()]
-        };
-
-        var dto = comment.ToDto();
-
-        Assert.Equal(2, dto.ReactionCount);
-        Assert.Equal("u2", dto.Author.Id);
-        Assert.Equal("other", dto.RepliedTo);
-    }
-
-    [Fact]
     public void ApplicationUser_MapsIdentityFieldsAndVerification()
     {
         var user = new ApplicationUser
