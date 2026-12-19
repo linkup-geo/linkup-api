@@ -47,6 +47,27 @@ public sealed class GeoQueries(ApplicationDbContext db) : IGeoQueries
                 """).ToListAsync(ct);
     }
 
+    public async Task<List<NearbyAuthor>> GetNearbyAuthorsAsync(
+        string userId, double radiusMeters, int limit, CancellationToken ct) =>
+        // ST_DWithin on geography takes meters and can use the GIST index on "Location".
+        await db.Database.SqlQuery<NearbyAuthor>($"""
+            SELECT p."AuthorId" AS "UserId", COUNT(*)::int AS "SameLocations"
+            FROM "Posts" p
+            WHERE p."AuthorId" <> {userId}
+              AND p."Location" IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM "UserFollows" f
+                  WHERE f."FollowerId" = {userId} AND f."FolloweeId" = p."AuthorId")
+              AND EXISTS (
+                  SELECT 1 FROM "Posts" mine
+                  WHERE mine."AuthorId" = {userId}
+                    AND mine."Location" IS NOT NULL
+                    AND ST_DWithin(mine."Location", p."Location", {radiusMeters}))
+            GROUP BY p."AuthorId"
+            ORDER BY COUNT(*) DESC, p."AuthorId"
+            LIMIT {limit}
+            """).ToListAsync(ct);
+
     public async Task<List<ClusterCenter>> GetClusterCentersAsync(CancellationToken ct)
     {
         var k = ClusterCache.ClusterCount;
