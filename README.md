@@ -15,7 +15,7 @@
 
 ## Технологічний стек
 
-- **Ядро:** .NET 9, ASP.NET Core Web API
+- **Ядро:** .NET 10, ASP.NET Core Minimal API
 - **Архітектура:** Clean Architecture (Domain, Application, Infrastructure, Web)
 - **База даних:** PostgreSQL + PostGIS (геопросторові дані)
 - **ORM:** Entity Framework Core
@@ -23,13 +23,18 @@
 
 ## Налаштування та Запуск
 
-### 1. Попередні вимоги
+### 1. Запуск через Docker Compose
 
-Перед запуском переконайтеся, що у вас встановлено:
+Найпростіший спосіб: потрібен лише Docker.
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
-- [PostgreSQL](https://www.postgresql.org/download/)
-- [PostGIS](https://postgis.net/install/) (Обов'язково встановіть це розширення для вашої БД)
+```bash
+cp .env.example .env   # заповніть значення
+docker compose up --build
+```
+
+API буде доступне на `http://localhost:5000`, перевірка стану: `GET /health`. Міграції застосовуються під час запуску.
+
+Для запуску без Docker потрібні [.NET 10 SDK](https://dotnet.microsoft.com/download) та [PostgreSQL](https://www.postgresql.org/download/) з розширенням [PostGIS](https://postgis.net/install/).
 
 ### 2. Конфігурація (appsettings.json)
 
@@ -54,15 +59,13 @@
   },
   "Jwt": {
     "AccessToken": {
-      "Key": "REPLACE_WITH_YOUR_LONG_SECRET_KEY_FOR_ACCESS_TOKEN",
+      "Key": "REPLACE_WITH_A_SECRET_OF_AT_LEAST_32_CHARACTERS",
       "ExpireMinutes": 60
     },
     "RefreshToken": {
-      "Key": "REPLACE_WITH_YOUR_LONG_SECRET_KEY_FOR_REFRESH_TOKEN",
       "ExpireDays": 30
     },
     "VerificationToken": {
-      "Key": "REPLACE_WITH_YOUR_LONG_SECRET_KEY_FOR_VERIFICATION",
       "ExpireMinutes": 60,
       "CooldownSeconds": 30
     },
@@ -108,22 +111,32 @@
 > - **LocationIQ:** Отримайте токен на [LocationIQ](https://locationiq.com/) (безкоштовний тір) для геокодування адрес.
 > - **SmtpSettings:** Для Gmail використовуйте "App Password" (пароль додатка), якщо у вас увімкнена 2FA.
 
+Замість файлу ті самі значення можна передати змінними оточення (`Jwt__AccessToken__Key=...`). Застосунок перевіряє конфігурацію під час запуску.
+
 ### 3. База даних
 
-Створіть базу даних та застосуйте міграції:
+Створіть порожню базу даних. У середовищі Development API саме застосовує міграції під час запуску (параметр `Database:MigrateOnStartup`). Щоб застосувати їх вручну:
 
 ```bash
-cd src/Web
-dotnet ef database update
+dotnet tool install --global dotnet-ef --version "10.*"
+dotnet ef database update -p src/Infrastructure -s src/Web --connection "Host=localhost;Database=LinkUpDb;Username=postgres;Password=YOUR_DB_PASSWORD"
 ```
 
 ### 4. Запуск сервера
 
-Для запуску API у режимі розробки з "гарячим перезавантаженням" (hot reload):
+```bash
+dotnet watch run --project src/Web --launch-profile http
+```
+
+API: `http://localhost:5000`, документація (лише в Development): `/scalar/v1`.
+
+### 5. Тести
 
 ```bash
-dotnet watch run
+dotnet test
 ```
+
+Тести, яким потрібна справжня база, запускаються, якщо задано `LINKUP_TEST_DB` (рядок підключення до PostGIS).
 
 ### Запуск за reverse proxy
 

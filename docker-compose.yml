@@ -38,16 +38,16 @@ services:
       Jwt__RefreshToken__ExpireDays: ${JWT_REFRESH_EXPIRE_DAYS:-7}
       Jwt__VerificationToken__ExpireMinutes: ${JWT_VERIFICATION_EXPIRE_MINUTES:-60}
       Jwt__VerificationToken__CooldownSeconds: ${JWT_VERIFICATION_COOLDOWN_SECONDS:-60}
-      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
-      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
-      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
-      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
-      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
-      LocationIQ__ApiKey: ${LOCATIONIQ_API_KEY:-}
-      SmtpSettings__Server: ${SMTP_SERVER:-}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET}
+      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:?set CLOUDINARY_CLOUD_NAME}
+      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:?set CLOUDINARY_API_KEY}
+      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:?set CLOUDINARY_API_SECRET}
+      LocationIQ__ApiKey: ${LOCATIONIQ_API_KEY:?set LOCATIONIQ_API_KEY}
+      SmtpSettings__Server: ${SMTP_SERVER:?set SMTP_SERVER}
       SmtpSettings__Port: ${SMTP_PORT:-587}
       SmtpSettings__SenderName: ${SMTP_SENDER_NAME:-LinkUp}
-      SmtpSettings__SenderEmail: ${SMTP_SENDER_EMAIL:-}
+      SmtpSettings__SenderEmail: ${SMTP_SENDER_EMAIL:?set SMTP_SENDER_EMAIL}
       SmtpSettings__Username: ${SMTP_USERNAME:-}
       SmtpSettings__Password: ${SMTP_PASSWORD:-}
       SmtpSettings__UseSsl: ${SMTP_USE_SSL:-false}
