@@ -9,7 +9,7 @@ public class PostPhoto
     /// <summary>In pixels; null for photos uploaded before sizes were kept.</summary>
     public int? Width { get; set; }
     public int? Height { get; set; }
-    /// <summary>The place among the post's photos, in the order the author chose.</summary>
-    public int Position { get; set; }
+    /// <summary>The place among the post's photos, in the order the author chose; set by the post.</summary>
+    public int Position { get; internal set; }
     public Post Post { get; set; } = null!;
 }

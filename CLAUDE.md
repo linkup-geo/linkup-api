@@ -33,6 +33,9 @@ database provider (no Npgsql types).
 - Endpoints are thin: map the request, `sender.Send(..., ct)`, `ToHttpResult()`. A new group derives
   from `EndpointGroupBase` and is discovered automatically.
 - Always pass the request's `CancellationToken` down. Use `TimeProvider`, not `DateTime.UtcNow`.
+- An entity with rules about its own state has private setters and changes only through its methods
+  (`Post`, `VerificationToken`); an entity without rules stays a plain class (`PostReaction`).
+  FluentValidation checks the request, so entities don't repeat those checks.
 - Entity configuration goes in `Infrastructure/Persistence/Configurations`.
 
 ## Libraries
