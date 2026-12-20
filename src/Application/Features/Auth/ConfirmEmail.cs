@@ -51,7 +51,7 @@ public class ConfirmEmailCommandHandler(IIdentityService identity, IApplicationD
         if (result.IsFailure)
             return result.Error!;
 
-        token.IsUsed = true;
+        token.MarkUsed();
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }

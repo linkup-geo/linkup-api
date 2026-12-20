@@ -47,7 +47,7 @@ public class ResetPasswordCommandHandler(IIdentityService identity, IApplication
         if (result.IsFailure)
             return result.Error!;
 
-        token.IsUsed = true;
+        token.MarkUsed();
         // Whoever knew the old password may still be signed in.
         await RefreshTokens.RevokeAllAsync(db, token.UserId, time.GetUtcNow().UtcDateTime, ct);
         await db.SaveChangesAsync(ct);
