@@ -19,14 +19,6 @@ public sealed class RefreshTokenCookie(IOptions<JwtOptions> jwt, TimeProvider ti
 
     public void Delete(HttpContext context) => context.Response.Cookies.Delete(Name, Options());
 
-    // TODO(remove after 2027-03): clears the pre-refactor cookie, which nothing reads any more.
-    public void DeleteLegacy(HttpContext context)
-    {
-        var options = Options();
-        options.Path = "/";
-        context.Response.Cookies.Delete("refreshToken", options);
-    }
-
     private static CookieOptions Options() => new()
     {
         HttpOnly = true,
