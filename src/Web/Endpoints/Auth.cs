@@ -61,7 +61,6 @@ public class Auth : EndpointGroupBase
         [FromQuery] string? returnUrl, HttpContext context, ISender sender,
         RefreshTokenCookie cookie, IOptions<ClientOptions> client, CancellationToken ct)
     {
-        cookie.DeleteLegacy(context);
         var authResult = await context.AuthenticateAsync(GoogleDefaults.AuthenticationScheme);
         if (!authResult.Succeeded) return Results.Unauthorized();
 
@@ -73,23 +72,16 @@ public class Auth : EndpointGroupBase
     }
 
     public async Task<IResult> Login(
-        LoginCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
-    {
-        cookie.DeleteLegacy(context);
-        return SignedIn(await sender.Send(command, ct), cookie, context);
-    }
+        LoginCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct) =>
+        SignedIn(await sender.Send(command, ct), cookie, context);
 
     public async Task<IResult> Register(
-        RegisterCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
-    {
-        cookie.DeleteLegacy(context);
-        return SignedIn(await sender.Send(command, ct), cookie, context);
-    }
+        RegisterCommand command, ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct) =>
+        SignedIn(await sender.Send(command, ct), cookie, context);
 
     public async Task<IResult> RefreshToken(
         ISender sender, RefreshTokenCookie cookie, HttpContext context, CancellationToken ct)
     {
-        cookie.DeleteLegacy(context);
         var token = cookie.Read(context);
         if (string.IsNullOrEmpty(token))
             return Result.Failure(AuthErrors.InvalidRefreshToken).ToHttpResult();
@@ -103,7 +95,6 @@ public class Auth : EndpointGroupBase
     {
         var token = cookie.Read(context);
         cookie.Delete(context);
-        cookie.DeleteLegacy(context);
 
         return string.IsNullOrEmpty(token)
             ? Results.NoContent()
