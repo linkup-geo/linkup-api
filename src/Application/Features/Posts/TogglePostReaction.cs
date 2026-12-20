@@ -15,7 +15,7 @@ public sealed class TogglePostReactionValidator : AbstractValidator<TogglePostRe
     public TogglePostReactionValidator() => RuleFor(x => x.PostId).NotEmpty();
 }
 
-public sealed class TogglePostReactionHandler(IApplicationDbContext db, ICurrentUserService currentUser, TimeProvider time)
+public sealed class TogglePostReactionHandler(IApplicationDbContext db, ICurrentUser currentUser, TimeProvider time)
     : IRequestHandler<TogglePostReactionCommand, Result>
 {
     public async ValueTask<Result> Handle(TogglePostReactionCommand request, CancellationToken ct)

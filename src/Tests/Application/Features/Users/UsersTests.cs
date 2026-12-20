@@ -10,7 +10,7 @@ namespace Tests.Application.Features.Users;
 
 public class GetUserTests
 {
-    private readonly Mock<ICurrentUserService> _currentUser = new();
+    private readonly Mock<ICurrentUser> _currentUser = new();
 
     [Fact]
     public async Task ReturnsCountsAndFollowState_WithoutEmail()
@@ -58,7 +58,7 @@ public class GetUserTests
 
 public class ToggleFollowTests
 {
-    private readonly Mock<ICurrentUserService> _currentUser = new();
+    private readonly Mock<ICurrentUser> _currentUser = new();
 
     private ToggleFollowHandler Handler(IApplicationDbContext db) => new(db, _currentUser.Object);
 
@@ -150,7 +150,7 @@ public class SearchUsersTests
 
 public class GetRecommendedUsersTests
 {
-    private readonly Mock<ICurrentUserService> _currentUser = new();
+    private readonly Mock<ICurrentUser> _currentUser = new();
     private readonly Mock<IGeoQueries> _geo = new();
 
     private GetRecommendedUsersHandler Handler(IApplicationDbContext db) => new(db, _geo.Object, _currentUser.Object);

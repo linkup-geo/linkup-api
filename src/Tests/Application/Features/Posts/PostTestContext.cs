@@ -20,7 +20,7 @@ internal sealed class PostTestContext
 
     public TimeProvider Time { get; } = new FakeTime();
     public ApplicationDbContext Db { get; } = TestDb.Create();
-    public Mock<ICurrentUserService> CurrentUser { get; } = new();
+    public Mock<ICurrentUser> CurrentUser { get; } = new();
     public Mock<IImageStorage> Storage { get; } = new();
     public Mock<IImageValidator> Validator { get; } = new();
     public List<string> Deleted { get; } = [];

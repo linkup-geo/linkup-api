@@ -20,9 +20,9 @@ internal static class CommentDb
         return db;
     }
 
-    public static Mock<ICurrentUserService> As(string? id)
+    public static Mock<ICurrentUser> As(string? id)
     {
-        var m = new Mock<ICurrentUserService>();
+        var m = new Mock<ICurrentUser>();
         m.Setup(c => c.Id).Returns(id);
         return m;
     }

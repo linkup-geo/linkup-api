@@ -17,7 +17,7 @@ public sealed class DeleteCommentValidator : AbstractValidator<DeleteCommentComm
     }
 }
 
-public sealed class DeleteCommentHandler(IApplicationDbContext db, ICurrentUserService currentUser)
+public sealed class DeleteCommentHandler(IApplicationDbContext db, ICurrentUser currentUser)
     : IRequestHandler<DeleteCommentCommand, Result>
 {
     public async ValueTask<Result> Handle(DeleteCommentCommand request, CancellationToken ct)

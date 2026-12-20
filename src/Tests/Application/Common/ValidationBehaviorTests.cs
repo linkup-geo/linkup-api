@@ -39,7 +39,7 @@ public class ValidationBehaviorTests
         var behavior = new ValidationBehavior<Ping, string>([new PingValidator()]);
         var nextCalled = false;
 
-        await Assert.ThrowsAsync<ValidationException>(async () =>
+        await Assert.ThrowsAsync<global::Application.Common.Exceptions.ValidationException>(async () =>
             await behavior.Handle(new Ping(""), (_, _) =>
             {
                 nextCalled = true;
