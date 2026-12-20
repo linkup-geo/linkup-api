@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Web.Infrastructure;
-using Web.Infrastructure.Services;
 
 namespace Web;
 
@@ -23,8 +22,6 @@ public static class DependencyInjection
             options.Assemblies = [typeof(Application.DependencyInjection)];
             options.PipelineBehaviors = [typeof(LoggingBehavior<,>), typeof(ValidationBehavior<,>)];
         });
-
-        services.AddScoped<IImageUploadService, ImageUploadService>();
 
         services.AddCors(opt => opt.AddPolicy(CorsPolicy, policy => policy
             .AllowAnyHeader()

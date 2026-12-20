@@ -1,41 +1,9 @@
-using Application.Common.Mapping;
-using Domain.Entities;
 using Infrastructure.Identity;
-using NetTopologySuite.Geometries;
 
 namespace Tests.Application.Common;
 
 public class MapperTests
 {
-    [Fact]
-    public void Post_MapsCoordinatesAndPhotos()
-    {
-        var post = new Post
-        {
-            AuthorId = "u1",
-            Content = "hello",
-            Location = new Point(30.5, 50.4),
-            PostPhotos = [new PostPhoto { Url = "https://img/1", PublicId = "p1" }]
-        };
-
-        var dto = post.ToDto();
-
-        Assert.Equal(post.Id, dto.Id);
-        Assert.Equal(50.4, dto.Latitude);
-        Assert.Equal(30.5, dto.Longitude);
-        var photo = Assert.Single(dto.Photos);
-        Assert.Equal("p1", photo.PublicId);
-    }
-
-    [Fact]
-    public void Post_WithoutLocation_HasNullCoordinates()
-    {
-        var dto = new Post { AuthorId = "u1", Content = "x" }.ToDto();
-
-        Assert.Null(dto.Latitude);
-        Assert.Null(dto.Longitude);
-    }
-
     [Fact]
     public void ApplicationUser_MapsIdentityFieldsAndVerification()
     {
