@@ -177,6 +177,24 @@ public class ResetPasswordCommandHandlerTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Handle_EndsAllSessions_OnlyWhenTheResetSucceeds(bool accepted)
+    {
+        _t.AddVerificationToken("valid-token", VerificationTokenType.PasswordReset);
+        var mine = _t.AddRefreshToken("mine");
+        var other = _t.AddRefreshToken("other-device");
+        var someoneElse = _t.AddRefreshToken("someone-else", userId: "u2");
+        IdentityReturns(accepted ? Result.Success() : Error.Validation("Auth.ResetPasswordFailed", "no"));
+
+        await Reset("valid-token");
+
+        Assert.Equal(accepted, mine.IsRevoked);
+        Assert.Equal(accepted, other.IsRevoked);
+        Assert.False(someoneElse.IsRevoked);
+    }
+
+    [Theory]
     [InlineData(false, -1, "Auth.TokenExpired")]
     [InlineData(true, 60, "Auth.TokenUsed")]
     public async Task Handle_Rejects_SpentTokens(bool used, int expiresInMinutes, string code)

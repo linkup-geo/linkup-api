@@ -9,15 +9,15 @@ public class Geo : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        app.MapGroup(this)
-            .MapGet(ReverseGeocode, "reverse")
-            .MapGet(GetDefaultLocation, "default");
+        var geo = app.MapGroup("/api/geo").WithTags("Geo");
+        geo.MapGet("reverse", ReverseGeocode).WithName(nameof(ReverseGeocode));
+        geo.MapGet("default", GetDefaultLocation).WithName(nameof(GetDefaultLocation));
 
         // The map data lives under /api/posts, which the frontend already uses.
-        app.MapGroup("/api/posts").WithTags("Geo")
-            .MapGet(GetHeatmapPoints, "heatmap-points")
-            .MapGet(GetPostClusters, "clusters")
-            .MapGet(GetUserPostLocations, "post-locations");
+        var posts = app.MapGroup("/api/posts").WithTags("Geo");
+        posts.MapGet("heatmap-points", GetHeatmapPoints).WithName(nameof(GetHeatmapPoints));
+        posts.MapGet("clusters", GetPostClusters).WithName(nameof(GetPostClusters));
+        posts.MapGet("post-locations", GetUserPostLocations).WithName(nameof(GetUserPostLocations));
     }
 
     public async Task<IResult> ReverseGeocode(ISender sender, [FromQuery] double lat, [FromQuery] double lon,

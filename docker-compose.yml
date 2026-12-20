@@ -27,6 +27,8 @@ services:
       - "5000:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      # Off by default outside Development; this local stack owns its database.
+      Database__MigrateOnStartup: ${MIGRATE_ON_STARTUP:-true}
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-linkup};Username=${POSTGRES_USER:-linkup};Password=${POSTGRES_PASSWORD}
       Client__Url: ${CLIENT_URL:-http://localhost:3000}
       Jwt__Issuer: ${JWT_ISSUER:-linkup-api}

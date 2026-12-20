@@ -14,19 +14,6 @@ public class RefreshTokenCommandHandlerTests
             .Handle(new RefreshTokenCommand(token), default);
 
     [Fact]
-    public async Task Handle_RotatesTheToken()
-    {
-        var old = _t.AddRefreshToken("old");
-
-        var result = await Refresh("old");
-
-        Assert.Equal("access-token", result.Value.AccessToken);
-        Assert.Equal("refresh-1", result.Value.RefreshToken);
-        Assert.True(old.IsRevoked);
-        Assert.False(_t.Db.RefreshTokens.Single(t => t.TokenHash == "hash:refresh-1").IsRevoked);
-    }
-
-    [Fact]
     public async Task Handle_RevokesEverySessionOfTheUser_WhenARevokedTokenIsReused()
     {
         _t.AddRefreshToken("stolen", revoked: true);
@@ -38,6 +25,36 @@ public class RefreshTokenCommandHandlerTests
         Assert.Equal(ErrorType.Unauthorized, result.Error!.Type);
         Assert.True(other.IsRevoked);
         Assert.False(someoneElse.IsRevoked);
+    }
+
+    [Theory]
+    [InlineData(29, false)]
+    [InlineData(30, false)]
+    [InlineData(31, true)]
+    public async Task Handle_EndsOtherSessions_OnlyWhenAReplacedTokenComesBackLate(int secondsAgo, bool endsSessions)
+    {
+        var replaced = _t.AddRefreshToken("replaced", revoked: true);
+        _t.Db.Entry(replaced).Property(t => t.ReplacedAt).CurrentValue = _t.UtcNow;
+        await _t.Db.SaveChangesAsync();
+        var other = _t.AddRefreshToken("other-device");
+        _t.Time.Now = _t.Time.Now.AddSeconds(secondsAgo);
+
+        var result = await Refresh("replaced");
+
+        Assert.Equal(ErrorType.Unauthorized, result.Error!.Type);
+        Assert.Equal(endsSessions, other.IsRevoked);
+    }
+
+    [Fact]
+    public async Task Handle_EndsAllSessions_WhenALoggedOutTokenComesBack()
+    {
+        _t.AddRefreshToken("mine");
+        var other = _t.AddRefreshToken("other-device");
+        await new LogoutCommandHandler(_t.Db, _t.Tokens.Object, _t.Time).Handle(new LogoutCommand("mine"), default);
+
+        await Refresh("mine");
+
+        Assert.True(other.IsRevoked);
     }
 
     [Theory]

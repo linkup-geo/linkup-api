@@ -11,6 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Enables the tests that need a real database.
+      LINKUP_TEST_DB: Host=localhost;Username=postgres;Password=ci-only
     steps:
       - uses: actions/checkout@v4
 

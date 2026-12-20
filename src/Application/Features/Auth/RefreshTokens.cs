@@ -7,6 +7,9 @@ namespace Application.Features.Auth;
 
 internal static class RefreshTokens
 {
+    /// <summary>How long a replaced token may come back (parallel requests, other tabs) without consequences.</summary>
+    public static readonly TimeSpan RotationGracePeriod = TimeSpan.FromSeconds(30);
+
     /// <summary>Adds a new token for the user and returns its plain value. The caller saves.</summary>
     public static string Issue(
         IApplicationDbContext db, ITokenService tokens, JwtOptions jwt, TimeProvider time, string userId)

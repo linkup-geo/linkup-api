@@ -10,14 +10,12 @@ public class Users : EndpointGroupBase
 {
     public override void Map(WebApplication app)
     {
-        app.MapGroup(this)
-            .MapGet(GetUser, "{userId}")
-            .MapGet(GetRecommendedUsers, "recommended")
-            .MapGet(SearchUsers, "");
-
-        app.MapGroup(this)
-            .RequireAuthorization()
-            .MapPost(ToggleFollow, "{followeeId}/toggle-follow");
+        var users = app.MapGroup("/api/users").WithTags("Users");
+        users.MapGet("{userId}", GetUser).WithName(nameof(GetUser));
+        users.MapGet("recommended", GetRecommendedUsers).WithName(nameof(GetRecommendedUsers));
+        users.MapGet("", SearchUsers).WithName(nameof(SearchUsers));
+        users.MapPost("{followeeId}/toggle-follow", ToggleFollow).WithName(nameof(ToggleFollow))
+            .RequireAuthorization();
     }
 
     public async Task<IResult> GetUser(ISender sender, string userId, CancellationToken ct) =>
