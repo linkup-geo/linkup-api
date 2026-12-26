@@ -18,7 +18,10 @@ public class LogoutCommandHandler(IApplicationDbContext db, ITokenService tokens
 
         if (token is { IsRevoked: false })
         {
-            token.Revoke(time.GetUtcNow().UtcDateTime);
+            var now = time.GetUtcNow().UtcDateTime;
+            token.Revoke(now);
+            // Otherwise the token this one has just replaced could bring the session back.
+            await RefreshTokens.EndGracePeriodsAsync(db, token.UserId, now, ct);
             await db.SaveChangesAsync(ct);
         }
 

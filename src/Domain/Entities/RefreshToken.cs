@@ -8,15 +8,20 @@ public class RefreshToken : BaseToken
     public string TokenHash { get; set; } = null!;
     public string UserId { get; set; } = null!;
     public DateTime? RevokedAt { get; private set; }
-    /// <summary>Set only when rotation replaced the token, not by logout or by ending all sessions.</summary>
+    /// <summary>Set when rotation replaced the token; cleared again when its session is ended on purpose.</summary>
     public DateTime? ReplacedAt { get; private set; }
 
     public bool IsRevoked => RevokedAt != null;
 
     public bool IsActive(DateTime utcNow) => !IsRevoked && !IsExpiredAt(utcNow);
 
-    public void Revoke(DateTime utcNow) => RevokedAt ??= utcNow;
+    /// <summary>Ends the token for good: logging out must also stop a token that rotation has just replaced.</summary>
+    public void Revoke(DateTime utcNow)
+    {
+        RevokedAt ??= utcNow;
+        ReplacedAt = null;
+    }
 
-    /// <summary>Whether rotation replaced the token so recently that presenting it again is just a race.</summary>
+    /// <summary>Whether rotation replaced the token so recently that it may be used once more.</summary>
     public bool WasJustReplaced(DateTime utcNow, TimeSpan grace) => ReplacedAt is { } at && utcNow - at <= grace;
 }

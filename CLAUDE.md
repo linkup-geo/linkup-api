@@ -47,6 +47,10 @@ database provider (no Npgsql types).
 Secrets come from environment variables, user secrets or a git-ignored `appsettings.json` / `.env`.
 Never commit them. Options are validated at startup.
 
+The browser reaches the API through the UI's server. `UiServer:Secret` (the UI's `API_PROXY_SECRET`) makes the
+API trust the client address that server sends, which the login rate limit counts by, and build Google's callback
+on `Client:Url`. Without it every user behind the UI's server shares one limit.
+
 ## Commands
 
 ```bash

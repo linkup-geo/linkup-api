@@ -90,6 +90,9 @@ API буде доступне на `http://localhost:5000`, перевірка �
   "Client": {
     "Url": "http://localhost:3000"
   },
+  "UiServer": {
+    "Secret": "THE_SAME_VALUE_AS_API_PROXY_SECRET_IN_LINKUP_UI"
+  },
   "Cloudinary": {
     "CloudName": "YOUR_CLOUDINARY_NAME",
     "ApiKey": "YOUR_CLOUDINARY_API_KEY",

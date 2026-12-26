@@ -18,6 +18,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", app.Environment.IsDe
 
 if (!app.Environment.IsDevelopment())
     app.UseForwardedHeaders();
+app.UseUiServer();
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();

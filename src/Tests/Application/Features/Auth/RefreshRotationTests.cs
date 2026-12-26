@@ -109,7 +109,7 @@ public sealed class RefreshRotationTests : IAsyncLifetime
     }
 
     [PostgresFact]
-    public async Task ParallelRefreshes_ReplaceTheTokenOnce_AndKeepOtherSessions()
+    public async Task ParallelRefreshes_AllSucceed_AndKeepOtherSessions()
     {
         await AddSessionAsync(); // another device
 
@@ -120,11 +120,22 @@ public sealed class RefreshRotationTests : IAsyncLifetime
             var results = await Task.WhenAll(
                 Task.Run(() => RefreshAsync(token)), Task.Run(() => RefreshAsync(token)));
 
-            var winner = Assert.Single(results, r => r.IsSuccess);
-            Assert.Equal(ErrorType.Unauthorized, Assert.Single(results, r => r.IsFailure).Error!.Type);
-            Assert.NotNull(winner.Value.RefreshToken);
-            Assert.Equal(1 + round, await LiveSessionsAsync());
+            Assert.All(results, r => Assert.True(r.IsSuccess));
+            Assert.NotEqual(results[0].Value.RefreshToken, results[1].Value.RefreshToken);
+            Assert.Equal(1 + 2 * round, await LiveSessionsAsync());
         }
+    }
+
+    [PostgresFact]
+    public async Task ALostAnswer_CanBeAskedForAgain()
+    {
+        var old = await AddSessionAsync();
+        await RefreshAsync(old); // the browser never got this answer
+        _time.Now = _time.Now.AddSeconds(5);
+
+        var retry = await RefreshAsync(old);
+
+        Assert.True((await RefreshAsync(retry.Value.RefreshToken)).IsSuccess);
     }
 
     [PostgresFact]

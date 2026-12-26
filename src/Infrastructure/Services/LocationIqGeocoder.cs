@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Application.Common.Interfaces;
@@ -21,7 +22,11 @@ public sealed class LocationIqGeocoder(
 
         try
         {
-            var response = await httpClient.GetFromJsonAsync<ReverseResponse>(url, ct);
+            using var answer = await httpClient.GetAsync(url, ct);
+            // LocationIQ's way to say that nothing is there, such as at sea.
+            if (answer.StatusCode == HttpStatusCode.NotFound) return null;
+
+            var response = await answer.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<ReverseResponse>(ct);
             if (response is null) return null;
 
             var address = response.Address;
