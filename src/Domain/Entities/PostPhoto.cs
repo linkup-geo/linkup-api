@@ -6,5 +6,10 @@ public class PostPhoto
     public string PostId { get; set; } = null!;
     public string Url { get; set; } = null!;
     public string PublicId { get; set; } = null!;
+    /// <summary>In pixels; null for photos uploaded before sizes were kept.</summary>
+    public int? Width { get; set; }
+    public int? Height { get; set; }
+    /// <summary>The place among the post's photos, in the order the author chose.</summary>
+    public int Position { get; set; }
     public Post Post { get; set; } = null!;
 }

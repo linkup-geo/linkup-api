@@ -16,9 +16,9 @@ public class Posts : EndpointGroupBase
         posts.MapGet("{postId}", GetPost).WithName(nameof(GetPost));
 
         var authorized = posts.MapGroup("").RequireAuthorization();
-        // Form posts authenticate with a bearer token rather than a cookie, so antiforgery doesn't apply.
-        authorized.MapPost("", CreatePost).WithName(nameof(CreatePost)).DisableAntiforgery();
-        authorized.MapPatch("{postId}", EditPost).WithName(nameof(EditPost)).DisableAntiforgery();
+        authorized.MapPost("photo-uploads", RequestPhotoUploads).WithName(nameof(RequestPhotoUploads));
+        authorized.MapPost("", CreatePost).WithName(nameof(CreatePost));
+        authorized.MapPatch("{postId}", EditPost).WithName(nameof(EditPost));
         authorized.MapDelete("{postId}", DeletePost).WithName(nameof(DeletePost));
         authorized.MapPost("{postId}/toggle-reaction", TogglePostReaction).WithName(nameof(TogglePostReaction));
     }
@@ -44,21 +44,23 @@ public class Posts : EndpointGroupBase
     public async Task<IResult> GetPost(ISender sender, [FromRoute] string postId, CancellationToken ct) =>
         (await sender.Send(new GetPostQuery(postId), ct)).ToHttpResult();
 
-    public async Task<IResult> CreatePost(ISender sender, [FromForm] CreatePostRequest request, CancellationToken ct)
+    public async Task<IResult> RequestPhotoUploads(
+        ISender sender, [FromBody] PhotoUploadsRequest request, CancellationToken ct) =>
+        (await sender.Send(new RequestPhotoUploadsCommand(request.Count), ct)).ToHttpResult();
+
+    public async Task<IResult> CreatePost(ISender sender, [FromBody] CreatePostRequest request, CancellationToken ct)
     {
-        using var photos = new FormFiles(request.PostPhotos);
         var command = new CreatePostCommand(
-            request.Content, request.Latitude, request.Longitude, request.Address, photos.Uploads);
+            request.Content, request.Latitude, request.Longitude, request.Address, request.Photos);
         return (await sender.Send(command, ct)).ToHttpResult();
     }
 
     public async Task<IResult> EditPost(
-        ISender sender, [FromRoute] string postId, [FromForm] EditPostRequest request, CancellationToken ct)
+        ISender sender, [FromRoute] string postId, [FromBody] EditPostRequest request, CancellationToken ct)
     {
-        using var photos = new FormFiles(request.PhotosToAdd);
         var command = new EditPostCommand(
             postId, request.Content, request.Latitude, request.Longitude, request.Address,
-            photos.Uploads, request.PhotosToDelete);
+            request.PhotosToAdd, request.PhotosToDelete);
         return (await sender.Send(command, ct)).ToHttpResult();
     }
 

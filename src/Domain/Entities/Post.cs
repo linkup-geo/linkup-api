@@ -53,6 +53,10 @@ public class Post
         if (!CanChangePhotos(photos.Count, 0))
             return false;
 
+        var position = PostPhotos.Count == 0 ? 0 : PostPhotos.Max(p => p.Position) + 1;
+        foreach (var photo in photos)
+            photo.Position = position++;
+
         PostPhotos.AddRange(photos);
         return true;
     }

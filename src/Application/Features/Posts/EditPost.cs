@@ -15,7 +15,7 @@ public sealed record EditPostCommand(
     double? Latitude = null,
     double? Longitude = null,
     string? Address = null,
-    IReadOnlyList<FileUpload>? PhotosToAdd = null,
+    IReadOnlyList<UploadedPhoto>? PhotosToAdd = null,
     IReadOnlyList<string>? PhotosToDelete = null) : IRequest<Result>;
 
 public sealed class EditPostValidator : AbstractValidator<EditPostCommand>
@@ -23,6 +23,7 @@ public sealed class EditPostValidator : AbstractValidator<EditPostCommand>
     public EditPostValidator()
     {
         RuleFor(x => x.PostId).NotEmpty();
+        RuleForEach(x => x.PhotosToAdd).SetValidator(new UploadedPhotoValidator());
 
         When(x => x.Content != null, () =>
         {
@@ -38,7 +39,6 @@ public sealed class EditPostHandler(
     IApplicationDbContext db,
     ICurrentUser currentUser,
     IImageStorage storage,
-    IImageValidator validator,
     TimeProvider time,
     ILogger<EditPostHandler> logger)
     : IRequestHandler<EditPostCommand, Result>
@@ -57,16 +57,13 @@ public sealed class EditPostHandler(
         if (removed.Count != toDelete.Count)
             return PostErrors.PhotoNotInPost;
 
-        var files = request.PhotosToAdd ?? [];
-        if (!post.CanChangePhotos(files.Count, removed.Count))
+        var uploads = request.PhotosToAdd ?? [];
+        if (!post.CanChangePhotos(uploads.Count, removed.Count))
             return PostErrors.TooManyPhotos;
 
-        if (PhotoUploads.Validate(files, validator) is { } invalid)
-            return invalid;
-
-        var upload = await PhotoUploads.UploadAsync(storage, files, logger, ct);
-        if (upload.Error is { } uploadError)
-            return uploadError;
+        var added = await PhotoUploads.AcceptAsync(db, storage, uploads, ct);
+        if (added.Error is { } error)
+            return error;
 
         post.Edit(
             request.Content,
@@ -74,17 +71,8 @@ public sealed class EditPostHandler(
             request.Address,
             time.GetUtcNow().UtcDateTime);
         post.RemovePhotos(toDelete);
-        post.AddPhotos(upload.Value);
-
-        try
-        {
-            await db.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            await PhotoUploads.DeleteAsync(storage, upload.Value, logger);
-            throw;
-        }
+        post.AddPhotos(added.Value);
+        await db.SaveChangesAsync(ct);
 
         // Only now, so that a failed save never leaves the post pointing at deleted images.
         await PhotoUploads.DeleteAsync(storage, removed, logger);

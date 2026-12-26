@@ -1,41 +1,53 @@
+using System.Globalization;
 using Application.Common.Interfaces;
 using Application.Common.Options;
-using Application.Common.Results;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Error = Application.Common.Results.Error;
 
 namespace Infrastructure.Services;
 
-public class CloudinaryImageStorage(IOptions<CloudinaryOptions> options, ILogger<CloudinaryImageStorage> logger)
-    : IImageStorage
+/// <summary>
+/// Browsers upload straight to Cloudinary, so photos never pass through our servers. Cloudinary decodes every
+/// image, refuses other files and enforces the account's size limit.
+/// </summary>
+public class CloudinaryImageStorage(
+    IOptions<CloudinaryOptions> options, TimeProvider time, ILogger<CloudinaryImageStorage> logger) : IImageStorage
 {
+    private const string Folder = "posts/";
+
     private readonly Cloudinary _cloudinary = new(new Account(
         options.Value.CloudName,
         options.Value.ApiKey,
         options.Value.ApiSecret));
 
-    public async Task<Result<StoredImage>> UploadAsync(Stream content, string fileName, CancellationToken ct)
+    public IReadOnlyList<ImageUploadPermit> CreateUploadPermits(int count) =>
+        Enumerable.Range(0, count).Select(_ => CreateUploadPermit()).ToList();
+
+    private ImageUploadPermit CreateUploadPermit()
     {
-        var result = await _cloudinary.UploadAsync(new ImageUploadParams
+        var fields = new Dictionary<string, string>
         {
-            File = new FileDescription(fileName, content),
-            Folder = "posts",
-            PublicId = Guid.NewGuid().ToString("N"),
-            Overwrite = false
-        }, ct);
+            ["allowed_formats"] = "jpg,png,gif,webp",
+            ["overwrite"] = "false",
+            ["public_id"] = Folder + Guid.NewGuid().ToString("N"),
+            // Cloudinary accepts the signature for an hour from this moment.
+            ["timestamp"] = time.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture)
+        };
+        fields["signature"] = _cloudinary.Api.SignParameters(fields.ToDictionary(f => f.Key, f => (object)f.Value));
+        fields["api_key"] = options.Value.ApiKey;
 
-        if (result.StatusCode == System.Net.HttpStatusCode.OK)
-            return new StoredImage(result.SecureUrl.ToString(), result.PublicId);
+        return new ImageUploadPermit(_cloudinary.Api.ApiUrlImgUpV.BuildUrl(), fields);
+    }
 
-        logger.LogError("Cloudinary upload failed with {Status}: {Message}", result.StatusCode, result.Error?.Message);
-
-        // Cloudinary is the real image parser: a 400 means it could not decode the file.
-        return result.StatusCode == System.Net.HttpStatusCode.BadRequest
-            ? Error.Validation("Images.Rejected", "One of the files is not a valid image")
-            : Error.Failure("Images.UploadFailed", "The image could not be uploaded");
+    public string? VerifyUpload(UploadedImage image)
+    {
+        var version = image.Version.ToString(CultureInfo.InvariantCulture);
+        return image.PublicId.StartsWith(Folder, StringComparison.Ordinal)
+               && _cloudinary.Api.VerifyApiResponseSignature(image.PublicId, version, image.Signature)
+            ? _cloudinary.Api.UrlImgUp.Secure().Version(version).BuildUrl(image.PublicId)
+            : null;
     }
 
     public async Task DeleteAsync(string publicId, CancellationToken ct)

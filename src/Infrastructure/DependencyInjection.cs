@@ -37,7 +37,6 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
 
         services.AddScoped<IImageStorage, CloudinaryImageStorage>();
-        services.AddScoped<IImageValidator, ImageValidator>();
         services.AddHttpClient<IGeocoder, LocationIqGeocoder>(client =>
         {
             client.BaseAddress = new Uri("https://us1.locationiq.com/v1/");
