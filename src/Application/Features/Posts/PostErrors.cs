@@ -14,8 +14,7 @@ public static class PostErrors
     public static readonly Error PhotoNotInPost = Error.Validation(
         "Posts.PhotoNotInPost", "Invalid set of photos. Some photos were not found in the post");
 
-    public static readonly Error PhotoTooLarge = Error.Validation(
-        "Posts.PhotoTooLarge", $"Each image must be at most {PostConstants.MaxPhotoSizeBytes / (1024 * 1024)} MB");
-
-    public static readonly Error InvalidImage = Error.Validation("Posts.InvalidImage", "One of the files is not a valid image");
+    /// <summary>Not uploaded with a permit of ours, or already part of a post.</summary>
+    public static readonly Error InvalidPhoto = Error.Validation(
+        "Posts.InvalidPhoto", "One of the photos can't be used. Please add it again");
 }

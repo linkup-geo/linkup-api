@@ -1,5 +1,4 @@
 using Application.Common.Interfaces;
-using Application.Common.Results;
 using Application.Features.Posts;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ using Tests.Application.Features.Users;
 
 namespace Tests.Application.Features.Posts;
 
-/// <summary>Users "me" and "other", a fixed clock and mocked ports; image storage accepts every upload.</summary>
+/// <summary>Users "me" and "other", a fixed clock and mocked ports; image storage vouches for every upload.</summary>
 internal sealed class PostTestContext
 {
     public static readonly DateTime Now = new(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
@@ -22,7 +21,6 @@ internal sealed class PostTestContext
     public ApplicationDbContext Db { get; } = TestDb.Create();
     public Mock<ICurrentUser> CurrentUser { get; } = new();
     public Mock<IImageStorage> Storage { get; } = new();
-    public Mock<IImageValidator> Validator { get; } = new();
     public List<string> Deleted { get; } = [];
 
     public static async Task<PostTestContext> Create(string? currentUser = "me")
@@ -32,11 +30,9 @@ internal sealed class PostTestContext
         await context.Db.SaveChangesAsync();
 
         context.CurrentUser.Setup(c => c.Id).Returns(currentUser);
-        context.Validator.Setup(v => v.IsValidImage(It.IsAny<Stream>())).Returns(true);
         context.Storage
-            .Setup(s => s.UploadAsync(It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Stream _, string name, CancellationToken _) =>
-                Result.Success(new StoredImage($"https://img/{name}", name)));
+            .Setup(s => s.VerifyUpload(It.IsAny<UploadedImage>()))
+            .Returns((UploadedImage image) => $"https://img/{image.PublicId}");
         context.Storage
             .Setup(s => s.DeleteAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Callback((string id, CancellationToken _) => context.Deleted.Add(id))
@@ -45,11 +41,9 @@ internal sealed class PostTestContext
         return context;
     }
 
-    public void FailUpload(string fileName) =>
-        Storage
-            .Setup(s => s.UploadAsync(It.IsAny<Stream>(), fileName, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Failure<StoredImage>(Error.Failure("Images.UploadFailed", "failed")));
+    public void RefuseUpload(string publicId) =>
+        Storage.Setup(s => s.VerifyUpload(It.Is<UploadedImage>(i => i.PublicId == publicId))).Returns((string?)null);
 
-    public static List<FileUpload> Files(params string[] names) =>
-        names.Select(n => new FileUpload(new MemoryStream([1]), n, "image/png")).ToList();
+    public static List<UploadedPhoto> Photos(params string[] publicIds) =>
+        publicIds.Select(id => new UploadedPhoto(id, 1, "signature", 800, 600)).ToList();
 }
