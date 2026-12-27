@@ -5,8 +5,8 @@ namespace Domain.Entities;
 public class RefreshToken : BaseToken
 {
     /// <summary>SHA-256 of the token; the token itself is only ever held by the client.</summary>
-    public string TokenHash { get; set; } = null!;
-    public string UserId { get; set; } = null!;
+    public string TokenHash { get; init; } = null!;
+    public string UserId { get; init; } = null!;
     public DateTime? RevokedAt { get; private set; }
     /// <summary>Set when rotation replaced the token; cleared again when its session is ended on purpose.</summary>
     public DateTime? ReplacedAt { get; private set; }

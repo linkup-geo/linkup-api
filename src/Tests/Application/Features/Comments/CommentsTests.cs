@@ -15,7 +15,8 @@ internal static class CommentDb
     {
         var db = TestDb.Create();
         db.Users.AddRange(TestDb.User("me", "Me"), TestDb.User("other", "Other"));
-        db.Posts.AddRange(new Post { Id = "p1", AuthorId = "other", Content = "c" }, new Post { Id = "p2", AuthorId = "other", Content = "c" });
+        db.AddPost("p1", "other");
+        db.AddPost("p2", "other");
         await db.SaveChangesAsync();
         return db;
     }

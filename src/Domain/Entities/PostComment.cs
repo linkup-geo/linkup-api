@@ -16,13 +16,8 @@ public class PostComment
     public DateTime? UpdatedAt { get; private set; }
 
     /// <summary>A comment on a post, optionally a reply to another comment of the same post.</summary>
-    public static PostComment Create(string postId, string authorId, string content, string? repliedTo, DateTime createdAt)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(postId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(authorId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(content);
-
-        return new PostComment
+    public static PostComment Create(string postId, string authorId, string content, string? repliedTo, DateTime createdAt) =>
+        new()
         {
             PostId = postId,
             AuthorId = authorId,
@@ -30,5 +25,4 @@ public class PostComment
             RepliedTo = repliedTo,
             CreatedAt = createdAt
         };
-    }
 }

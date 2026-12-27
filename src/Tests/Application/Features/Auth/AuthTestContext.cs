@@ -95,10 +95,10 @@ internal sealed class AuthTestContext
             UserId = UserId,
             Token = value,
             Type = type,
-            IsUsed = used,
             CreatedAt = UtcNow.AddSeconds(-createdSecondsAgo),
             ExpiresAt = UtcNow.AddMinutes(expiresInMinutes)
         };
+        if (used) token.MarkUsed();
         Db.VerificationTokens.Add(token);
         Db.SaveChanges();
         return token;

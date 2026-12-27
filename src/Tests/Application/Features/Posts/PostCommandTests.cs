@@ -4,6 +4,7 @@ using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Tests.Application.Features.Users;
 
 namespace Tests.Application.Features.Posts;
 
@@ -137,10 +138,8 @@ public class EditPostTests
     private static async Task<PostTestContext> WithPost(string author = "me", int photos = 2)
     {
         var c = await PostTestContext.Create();
-        var post = new Post { Id = "p1", AuthorId = author, Content = "Original" };
-        post.PostPhotos.AddRange(Enumerable.Range(0, photos)
-            .Select(i => new PostPhoto { Url = $"u{i}", PublicId = $"old{i}" }));
-        c.Db.Posts.Add(post);
+        c.Db.AddPost("p1", author, "Original", photos: Enumerable.Range(0, photos)
+            .Select(i => new PostPhoto { Url = $"u{i}", PublicId = $"old{i}" }).ToArray());
         await c.Db.SaveChangesAsync();
         return c;
     }
@@ -239,13 +238,7 @@ public class DeletePostTests
     private static async Task<PostTestContext> WithPost(string author)
     {
         var c = await PostTestContext.Create();
-        c.Db.Posts.Add(new Post
-        {
-            Id = "p1",
-            AuthorId = author,
-            Content = "c",
-            PostPhotos = [new PostPhoto { Url = "u", PublicId = "img" }]
-        });
+        c.Db.AddPost("p1", author, photos: new PostPhoto { Url = "u", PublicId = "img" });
         await c.Db.SaveChangesAsync();
         return c;
     }
@@ -284,7 +277,7 @@ public class TogglePostReactionTests
     public async Task SetsTheStateIdempotently()
     {
         var c = await PostTestContext.Create();
-        c.Db.Posts.Add(new Post { Id = "p1", AuthorId = "other", Content = "c" });
+        c.Db.AddPost("p1", "other");
         await c.Db.SaveChangesAsync();
         var handler = new TogglePostReactionHandler(c.Db, c.CurrentUser.Object, c.Time);
 

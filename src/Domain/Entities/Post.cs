@@ -5,23 +5,24 @@ namespace Domain.Entities;
 
 public class Post
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString();
-    public string AuthorId { get; set; } = null!;
-    public string Content { get; set; } = null!;
-    public Point? Location { get; set; }
-    public string? Address { get; set; }
-    public List<PostComment> PostComments { get; set; } = [];
-    public List<PostPhoto> PostPhotos { get; set; } = [];
-    public List<PostReaction> PostReactions { get; set; } = [];
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? UpdatedAt { get; set; }
+    private readonly List<PostPhoto> _postPhotos = [];
 
-    public static Post Create(string authorId, string content, Point? location, string? address, DateTime createdAt)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(authorId);
-        ArgumentException.ThrowIfNullOrWhiteSpace(content);
+    // For EF Core.
+    private Post() { }
 
-        return new Post
+    public string Id { get; private set; } = Guid.NewGuid().ToString();
+    public string AuthorId { get; private set; } = null!;
+    public string Content { get; private set; } = null!;
+    public Point? Location { get; private set; }
+    public string? Address { get; private set; }
+    public List<PostComment> PostComments { get; private set; } = [];
+    public IReadOnlyList<PostPhoto> PostPhotos => _postPhotos;
+    public List<PostReaction> PostReactions { get; private set; } = [];
+    public DateTime CreatedAt { get; private set; }
+    public DateTime? UpdatedAt { get; private set; }
+
+    public static Post Create(string authorId, string content, Point? location, string? address, DateTime createdAt) =>
+        new()
         {
             AuthorId = authorId,
             Content = content,
@@ -29,7 +30,6 @@ public class Post
             Address = address,
             CreatedAt = createdAt
         };
-    }
 
     /// <summary>Changes what is given; a null or blank value keeps the current one.</summary>
     public void Edit(string? content, Point? location, string? address, DateTime updatedAt)
@@ -45,22 +45,21 @@ public class Post
     }
 
     public bool CanChangePhotos(int adding, int removing) =>
-        PostPhotos.Count - removing + adding <= PostConstants.MaxPhotosPerPost;
+        _postPhotos.Count - removing + adding <= PostConstants.MaxPhotosPerPost;
 
-    /// <summary>Adds the photos, or none of them when the post would exceed the limit.</summary>
-    public bool AddPhotos(IReadOnlyCollection<PostPhoto> photos)
+    /// <summary>Adds the photos after the current ones; callers should check the limit first and report it.</summary>
+    public void AddPhotos(IReadOnlyCollection<PostPhoto> photos)
     {
         if (!CanChangePhotos(photos.Count, 0))
-            return false;
+            throw new InvalidOperationException($"A post cannot have more than {PostConstants.MaxPhotosPerPost} photos.");
 
-        var position = PostPhotos.Count == 0 ? 0 : PostPhotos.Max(p => p.Position) + 1;
+        var position = _postPhotos.Count == 0 ? 0 : _postPhotos.Max(p => p.Position) + 1;
         foreach (var photo in photos)
             photo.Position = position++;
 
-        PostPhotos.AddRange(photos);
-        return true;
+        _postPhotos.AddRange(photos);
     }
 
     public void RemovePhotos(IReadOnlyCollection<string> publicIds) =>
-        PostPhotos.RemoveAll(p => publicIds.Contains(p.PublicId));
+        _postPhotos.RemoveAll(p => publicIds.Contains(p.PublicId));
 }

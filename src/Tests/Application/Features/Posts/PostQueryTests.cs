@@ -4,6 +4,7 @@ using Domain.Common;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.Extensions.Options;
+using Tests.Application.Features.Users;
 
 namespace Tests.Application.Features.Posts;
 
@@ -14,10 +15,13 @@ public class PostQueryTests
     {
         var c = await PostTestContext.Create(currentUser);
 
-        Post At(string id, string author, int daysAgo) =>
-            new() { Id = id, AuthorId = author, Content = "c", CreatedAt = PostTestContext.Now.AddDays(-daysAgo) };
+        void Add(string id, string author, int daysAgo) =>
+            c.Db.AddPost(id, author, createdAt: PostTestContext.Now.AddDays(-daysAgo));
 
-        c.Db.Posts.AddRange(At("p1", "me", 1), At("p2", "other", 2), At("p3", "other", 3), At("old", "other", 30));
+        Add("p1", "me", 1);
+        Add("p2", "other", 2);
+        Add("p3", "other", 3);
+        Add("old", "other", 30);
         c.Db.PostReactions.AddRange(
             new PostReaction { PostId = "p3", UserId = "me" },
             new PostReaction { PostId = "p3", UserId = "other" },
@@ -91,14 +95,8 @@ public class PostQueryTests
     public async Task GetPost_ReturnsCoordinatesPhotosAuthorAndCounts()
     {
         var c = await PostTestContext.Create();
-        c.Db.Posts.Add(new Post
-        {
-            Id = "p1",
-            AuthorId = "other",
-            Content = "hello",
-            Location = GeoPoint.From(50.4, 30.5),
-            PostPhotos = [new PostPhoto { Url = "https://img/1", PublicId = "img" }]
-        });
+        c.Db.AddPost("p1", "other", "hello", GeoPoint.From(50.4, 30.5),
+            photos: new PostPhoto { Url = "https://img/1", PublicId = "img" });
         c.Db.PostReactions.Add(new PostReaction { PostId = "p1", UserId = "me" });
         c.Db.PostComments.Add(PostComment.Create("p1", "me", "nice", null, PostTestContext.Now));
         await c.Db.SaveChangesAsync();

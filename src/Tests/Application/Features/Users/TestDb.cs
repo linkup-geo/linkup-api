@@ -1,7 +1,9 @@
+using Domain.Entities;
 using Infrastructure.Identity;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using NetTopologySuite.Geometries;
 
 namespace Tests.Application.Features.Users;
 
@@ -22,4 +24,15 @@ internal static class TestDb
         Email = $"{id}@test.dev",
         EmailConfirmed = true
     };
+
+    /// <summary>Adds a post with a readable id, which only EF can set. The caller saves.</summary>
+    public static void AddPost(
+        this ApplicationDbContext db, string id, string authorId, string content = "c",
+        Point? location = null, DateTime? createdAt = null, params PostPhoto[] photos)
+    {
+        var post = Post.Create(authorId, content, location, null, createdAt ?? DateTime.UtcNow);
+        post.AddPhotos(photos);
+        db.Entry(post).Property(p => p.Id).CurrentValue = id;
+        db.Posts.Add(post);
+    }
 }
